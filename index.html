@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basidi.ai 💧</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
+  body{min-height:100vh;background:linear-gradient(160deg,#e8f4fc,#d0ecfb,#b8e2f7,#e6f7ff);color:#1a2b3c;overflow-x:hidden}
+  .water-bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+  .bubble{position:absolute;bottom:-100px;border-radius:50%;background:rgba(0,180,255,.15);animation:rise linear infinite}
+  @keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:.6}100%{transform:translateY(-110vh) translateX(30px);opacity:0}}
+  .b1{width:40px;height:40px;left:5%;animation-duration:15s}.b2{width:70px;height:70px;left:20%;animation-duration:20s;animation-delay:3s}.b3{width:25px;height:25px;left:35%;animation-duration:12s;animation-delay:6s}.b4{width:55px;height:55px;left:60%;animation-duration:18s;animation-delay:2s}.b5{width:35px;height:35px;left:80%;animation-duration:14s;animation-delay:8s}.b6{width:90px;height:90px;left:90%;animation-duration:22s;animation-delay:5s}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;background:rgba(255,255,255,.6);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.7);position:sticky;top:0;z-index:100}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo-icon{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#00c6ff,#0072ff);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,150,255,.35)}
+  .logo-icon svg{width:24px;height:24px;fill:#fff}
+  .brand-name{font-size:24px;font-weight:900;background:linear-gradient(90deg,#0072ff,#00c6ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .hdr-btns{display:flex;gap:8px;align-items:center}
+  select,.btn-set{background:#fff;border:1px solid #cde5f7;color:#1a2b3c;padding:8px 14px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,100,180,.08)}
+  main{max-width:1150px;margin:0 auto;padding:25px 20px 70px;display:flex;flex-direction:column;gap:26px}
+  .chat-wrap{background:rgba(255,255,255,.75);backdrop-filter:blur(20px);border-radius:28px;box-shadow:0 8px 40px rgba(0,120,200,.12);border:1px solid rgba(255,255,255,.8);padding:24px;display:flex;flex-direction:column;gap:14px;min-height:480px}
+  #chatBox{flex:1;min-height:320px;max-height:430px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:8px 4px}
+  #chatBox::-webkit-scrollbar{width:6px}#chatBox::-webkit-scrollbar-thumb{background:#b0dcf7;border-radius:10px}
+  .msg{max-width:82%;padding:12px 18px;border-radius:18px;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .user{align-self:flex-end;background:linear-gradient(135deg,#00aaff,#0072ff);color:#fff;border-bottom-right-radius:6px}
+  .bot{align-self:flex-start;background:#f0f8ff;color:#1a2b3c;border-bottom-left-radius:6px;border:1px solid #e0f0ff}
+  .bot.err{background:#fff0f0;color:#c0392b;border-color:#ffdada}
+  .row-model{display:flex;gap:8px;align-items:center}
+  .row-model select{flex:1}
+  .input-area{display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid #d4ecff;border-radius:60px;padding:7px 10px;box-shadow:0 4px 16px rgba(0,120,200,.08)}
+  .input-area input{flex:1;border:none;outline:none;font-size:16px;padding:10px 14px;background:transparent;color:#1a2b3c}
+  .c-btn{width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.3s;font-size:19px}
+  .send{background:linear-gradient(135deg,#00c6ff,#0072ff);color:#fff;box-shadow:0 4px 12px rgba(0,150,255,.3)}
+  .mic{background:#f0f8ff;border:1px solid #d4ecff;color:#0072ff}
+  .c-btn:hover{transform:scale(1.08)}
+  .t-title{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:900;color:#1a2b3c;margin-bottom:12px}
+  .t-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#b0dcf7,transparent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  .card{background:rgba(255,255,255,.7);backdrop-filter:blur(16px);border-radius:22px;padding:18px;border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 20px rgba(0,120,200,.06);transition:.3s;display:flex;flex-direction:column;gap:9px}
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,120,200,.15);border-color:#a8dcff}
+  .card h3{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:#1a3b55}
+  .card input,.card textarea,.card select{width:100%;background:#f8fcff;border:1.5px solid #d4ecff;color:#1a2b3c;padding:10px 13px;border-radius:13px;font-size:14px;font-family:inherit}
+  .card input:focus,.card textarea:focus{outline:none;border-color:#00aaff}
+  .t-res{background:#f8fcff;border:1px solid #e0f0ff;border-radius:13px;padding:11px;min-height:46px;font-size:13px;text-align:center;word-break:break-all;max-height:300px;overflow:auto;line-height:1.7}
+  .t-res img{max-width:100%;border-radius:10px;margin-top:8px}
+  .t-res video{max-width:100%;border-radius:10px;margin-top:8px;background:#0b1a2c}
+  .t-res a{color:#0072ff;font-weight:700;text-decoration:none}
+  .t-res pre{text-align:left;direction:ltr;font-family:monospace;font-size:12px;background:#0b1a2c;color:#d4ecff;padding:12px;border-radius:10px;overflow:auto;white-space:pre-wrap}
+  .btn{background:linear-gradient(135deg,#00c6ff,#0072ff);color:#fff;border:none;padding:11px 16px;border-radius:13px;font-size:15px;font-weight:700;cursor:pointer;transition:.3s;width:100%}
+  .btn:hover{opacity:.9;transform:scale(1.02)}
+  .btn.ghost{background:#f0f8ff;color:#0072ff;border:1px solid #c8e4f8}
+  .btn.cn{background:linear-gradient(135deg,#ff4d4d,#ff8a5c)}
+  .china{border-top:3px solid #ff4d4d}
+  .loader{width:20px;height:20px;border:3px solid #c0e4f8;border-top-color:#0072ff;border-radius:50%;display:inline-block;animation:spin .8s linear infinite;vertical-align:middle}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .note{font-size:11px;color:#6a95b5}
+  footer{text-align:center;padding:18px;color:#5a85a8;font-size:13px}
+  .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:999;justify-content:center;align-items:center}
+  .modal.show{display:flex}
+  .modal-box{background:#fff;padding:28px;border-radius:20px;max-width:460px;width:90%;color:#1a2b3c;text-align:right;max-height:90vh;overflow:auto}
+  .modal-box h3{margin-bottom:12px}
+  .modal-box label{font-size:13px;color:#5a85a8;display:block;margin-top:8px}
+  .modal-box input{width:100%;padding:11px;border:1.5px solid #d4ecff;border-radius:12px;margin:8px 0;font-size:14px;font-family:inherit;background:#f8fcff}
+  .wnote{background:#fff8e1;border:1px solid #ffe082;border-radius:13px;padding:11px;font-size:12px;color:#856404;line-height:1.8}
+  @media(max-width:600px){.chat-wrap{padding:16px}.grid{grid-template-columns:1fr}header{padding:12px}}
+  html[lang="en"] body,html[lang="fr"] body{direction:ltr}
+</style>
+</head>
+<body>
+
+<div class="water-bg">
+  <div class="bubble b1"></div><div class="bubble b2"></div><div class="bubble b3"></div>
+  <div class="bubble b4"></div><div class="bubble b5"></div><div class="bubble b6"></div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C8 8.5 5 12.8 5 16.2C5 20.1 8.1 23 12 23C15.9 23 19 20.1 19 16.2C19 12.8 16 8.5 12 2Z"/></svg>
+    </div>
+    <span class="brand-name">Basidi</span>
+  </div>
+  <div class="hdr-btns">
+    <select id="langSelect" onchange="changeLang(this.value)">
+      <option value="ar">🇲🇦 العربية</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="en">🇬🇧 English</option>
+    </select>
+    <button class="btn-set" onclick="openSettings()">⚙️ المفاتيح</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═══ الدردشة الذكية ═══ -->
+  <div class="chat-wrap">
+    <div id="chatBox"></div>
+    <div class="row-model">
+      <select id="modelSelect">
+        <optgroup label="🇺🇸 OpenAI">
+          <option value="openai/gpt-4o-mini:free">GPT-4o mini (مجاني)</option>
+          <option value="openai/gpt-4o">GPT-4o (مدفوع)</option>
+        </optgroup>
+        <optgroup label="🇫🇷 Claude (Anthropic)">
+          <option value="anthropic/claude-3.7-sonnet">Claude 3.7 Sonnet (مدفوع)</option>
+          <option value="anthropic/claude-3.5-haiku">Claude 3.5 Haiku (مدفوع)</option>
+        </optgroup>
+        <optgroup label="🇨🇳 صينية ومميزة">
+          <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek V3</option>
+          <option value="qwen/qwen-2.5-72b-instruct:free">Qwen 2.5 72B</option>
+          <option value="moonshotai/kimi-k2-instruct:free">Kimi K2</option>
+          <option value="z-ai/glm-4.5-air:free">GLM 4.5 Air</option>
+          <option value="minimax/minimax-01:free">MiniMax 01</option>
+          <option value="tencent/hunyuan-large:free">Hunyuan</option>
+          <option value="nano-banana/nano-banana-pro:free">🍌 Nano Banana Pro</option>
+        </optgroup>
+      </select>
+      <button class="btn ghost" style="width:auto;padding:10px" onclick="refreshModels()">🔄</button>
+    </div>
+    <div class="input-area">
+      <button class="c-btn mic" onclick="toggleVoice()">🎤</button>
+      <input id="chatInput" placeholder="اسأل Basidi أي شيء..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="c-btn send" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+
+  <!-- ═══ المولدات الصينية والخارقة ═══ -->
+  <div>
+    <div class="t-title">🧧 المولدات الصينية الخارقة (مجانية 100%)</div>
+    <div class="grid">
+      <div class="card china"><h3>🧧 DeepSeek V3</h3>
+        <input id="deepseekInput" placeholder="اسأل DeepSeek...">
+        <button class="btn cn" onclick="askChina('deepseek')">توليد</button>
+        <div class="t-res" id="deepseekResult"></div>
+      </div>
+      <div class="card china"><h3>🐉 Qwen (علي بابا)</h3>
+        <input id="qwenInput" placeholder="اسأل Qwen...">
+        <button class="btn cn" onclick="askChina('qwen')">توليد</button>
+        <div class="t-res" id="qwenResult"></div>
+      </div>
+      <div class="card china"><h3>🌙 Kimi K2</h3>
+        <input id="kimiInput" placeholder="اسأل Kimi...">
+        <button class="btn cn" onclick="askChina('kimi')">توليد</button>
+        <div class="t-res" id="kimiResult"></div>
+      </div>
+      <div class="card china"><h3>⚡ GLM (زيب)</h3>
+        <input id="glmInput" placeholder="اسأل GLM...">
+        <button class="btn cn" onclick="askChina('glm')">توليد</button>
+        <div class="t-res" id="glmResult"></div>
+      </div>
+      <div class="card china"><h3>🎲 MiniMax</h3>
+        <input id="minimaxInput" placeholder="اسأل MiniMax...">
+        <button class="btn cn" onclick="askChina('minimax')">توليد</button>
+        <div class="t-res" id="minimaxResult"></div>
+      </div>
+      <div class="card china"><h3>🌀 Hunyuan (تنسنت)</h3>
+        <input id="hunyuanInput" placeholder="اسأل Hunyuan...">
+        <button class="btn cn" onclick="askChina('hunyuan')">توليد</button>
+        <div class="t-res" id="hunyuanResult"></div>
+      </div>
+      <div class="card china" style="border-top-color:#ffaa00"><h3>🍌 Nano Banana Pro</h3>
+        <input id="nanobananaInput" placeholder="اسأل Nano Banana Pro...">
+        <button class="btn cn" style="background:linear-gradient(135deg,#ffaa00,#ff6600)" onclick="askChina('nanobanana')">توليد</button>
+        <div class="t-res" id="nanobananaResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ المؤلفات الأخرى ═══ -->
+  <div>
+    <div class="t-title">🎬 مولد الفيديو الصيني</div>
+    <div class="grid">
+      <div class="card china">
+        <h3>🐉 CogVideoX + علي بابا</h3>
+        <input id="chinaVideoPrompt" placeholder="صف الفيديو (مثال: تنين يطير فوق الجبال)...">
+        <button class="btn cn" onclick="generateChinaVideoSmart()">🎬 توليد فيديو صيني</button>
+        <button class="btn ghost" onclick="setupHF()" style="margin-top:5px">🔑 وضع مفتاح HF</button>
+        <div class="note">💡 CogVideoX (زيب) + Text-to-Video (علي بابا) + MuseV (تنسنت)</div>
+        <div class="t-res" id="chinaVideoResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="t-title">🧰 أدوات إضافية</div>
+    <div class="grid">
+
+      <div class="card"><h3>🖼️ توليد الصور</h3>
+        <input id="imagePrompt" placeholder="وصف الصورة...">
+        <button class="btn" onclick="generateImage()">توليد</button>
+        <div class="t-res" id="imageResult"></div>
+      </div>
+
+      <div class="card"><h3>🎬 فيديو متحرك</h3>
+        <input id="videoPrompt" placeholder="وصف الفيديو...">
+        <button class="btn" onclick="generateVideo()">توليد فيديو</button>
+        <div class="t-res" id="videoResult"></div>
+      </div>
+
+      <div class="card"><h3>💻 توليد أكواد</h3>
+        <input id="codeDesc" placeholder="مثال: آلة حاسبة ببايثون">
+        <select id="codeLang">
+          <option value="python">Python</option><option value="javascript">JavaScript</option>
+          <option value="html">HTML</option><option value="java">Java</option>
+          <option value="cpp">C++</option><option value="php">PHP</option>
+          <option value="sql">SQL</option><option value="rust">Rust</option>
+        </select>
+        <button class="btn" onclick="generateCode()">توليد الكود</button>
+        <div class="t-res" id="codeResult"></div>
+      </div>
+
+      <div class="card"><h3>📤 رفع صورة لرابط</h3>
+        <input type="file" id="upImg" accept="image/*">
+        <button class="btn ghost" onclick="uploadImage()">رفع</button>
+        <div class="t-res" id="upImgRes"></div>
+      </div>
+
+      <div class="card"><h3>📤 رفع فيديو لرابط</h3>
+        <input type="file" id="upVid" accept="video/*">
+        <button class="btn ghost" onclick="uploadVideo()">رفع</button>
+        <div class="t-res" id="upVidRes"></div>
+      </div>
+
+      <div class="card"><h3>🧰 أدوات سريعة</h3>
+        <input id="extraInput" placeholder="نص أو رابط...">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn ghost" onclick="genQR()">🔳 QR</button>
+          <button class="btn ghost" onclick="speakInput()">🔊 نص لكلام</button>
+        </div>
+        <button class="btn" onclick="removeBG()">🚀 إزالة الخلفية</button>
+        <div class="t-res" id="extraRes"></div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer><p>Basidi.ai 💧 © 2026 — مفتوح المصدر</p></footer>
+
+<!-- ═══ نافذة المفاتيح ═══ -->
+<div class="modal" id="setModal">
+  <div class="modal-box">
+    <h3>⚙️ الإعدادات</h3>
+    <div class="wnote">
+      🔑 <b>المفتاح الأول:</b> OpenRouter — نماذج OpenAI + الصينية + Claude (Claude مدفوع).
+      احصل عليه مجاناً بدون بطاقة من: <a href="https://openrouter.ai/settings/keys" target="_blank" style="color:#0072ff">openrouter.ai/settings/keys</a><br><br>
+      🎬 <b>المفتاح الثاني:</b> Hugging Face — مولد الفيديو الصيني CogVideoX.
+      مجاني من: <a href="https://huggingface.co/settings/tokens" target="_blank" style="color:#0072ff">huggingface.co/settings/tokens</a><br><br>
+      💡 بدون مفاتيح: الدردشة والصور تعمل بالخدمة الاحتياطية المجانية.
+    </div>
+    <label>مفتاح OpenRouter (sk-or-...):</label>
+    <input type="password" id="orKey" placeholder="sk-or-...">
+    <label>مفتاح Hugging Face (hf_...):</label>
+    <input type="password" id="hfKey" placeholder="hf_...">
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" style="flex:1" onclick="saveSettings()">💾 حفظ</button>
+      <button class="btn ghost" style="flex:1" onclick="closeSettings()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════ اللغات ═══════════
+function changeLang(lang){
+  localStorage.setItem('basidi_lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
+}
+(function(){const s=localStorage.getItem('basidi_lang');if(s){document.getElementById('langSelect').value=s;changeLang(s);}})();
+
+// ═══════════ الإعدادات ═══════════
+function openSettings(){
+  document.getElementById('orKey').value = localStorage.getItem('or_key')||'';
+  document.getElementById('hfKey').value = localStorage.getItem('hf_key')||'';
+  document.getElementById('setModal').classList.add('show');
+}
+function closeSettings(){document.getElementById('setModal').classList.remove('show');}
+function saveSettings(){
+  const o=document.getElementById('orKey').value.trim();
+  const h=document.getElementById('hfKey').value.trim();
+  if(o) localStorage.setItem('or_key',o); else localStorage.removeItem('or_key');
+  if(h) localStorage.setItem('hf_key',h); else localStorage.removeItem('hf_key');
+  closeSettings(); alert('✅ تم الحفظ');
+}
+function setupHF(){
+  const k=prompt('الصق مفتاح Hugging Face المجاني:');
+  if(k&&k.trim()){localStorage.setItem('hf_key',k.trim());alert('✅ تم حفظ مفتاح HF');}
+}
+
+// ═══════════ الدردشة ═══════════
+let lastBotReply='';
+const box=document.getElementById('chatBox');
+function addMsg(role,txt){
+  const d=document.createElement('div'); d.className='msg '+role; d.textContent=txt;
+  box.appendChild(d); box.scrollTop=box.scrollHeight; return d;
+}
+async function sendChat(){
+  const input=document.getElementById('chatInput');
+  const q=input.value.trim(); if(!q)return;
+  addMsg('user',q); input.value='';
+  const load=addMsg('bot','⏳ جارٍ التفكير...');
+  const model=document.getElementById('modelSelect').value;
+  const key=localStorage.getItem('or_key');
+  if(key){
+    const ok=await callOR(model,q,key,load);
+    if(ok)return;
+    load.remove(); addMsg('bot err','⚠️ فشل النموذج. تحقق من المفتاح أو جرّب نموذجاً آخر.');
+    return;
+  }
+  try{
+    const res=await fetch('https://text.pollinations.ai/'+encodeURIComponent(q));
+    const txt=(await res.text()).trim();
+    load.remove(); addMsg('bot',txt||'لا يوجد رد.'); lastBotReply=txt;
+  }catch(e){load.remove();addMsg('bot err','❌ ضع مفتاح OpenRouter المجاني من ⚙️ أولاً');}
+}
+async function callOR(model,msg,key,load){
+  try{
+    load.textContent='⏳ جارٍ الاستدعاء...';
+    const res=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','HTTP-Referer':location.origin,'X-Title':'Basidi.ai'},
+      body:JSON.stringify({model:model,messages:[{role:'system',content:'أنت Basidi. أجب بجودة عالية بالعربية أو لغة السؤال.'},{role:'user',content:msg}],max_tokens:900})
+    });
+    if(res.status===401||res.status===429)return false;
+    const data=await res.json();
+    if(!data.choices||!data.choices[0])return false;
+    const txt=data.choices[0].message.content;
+    load.remove(); addMsg('bot',txt); lastBotReply=txt; return true;
+  }catch(e){return false;}
+}
+async function refreshModels(){
+  const key=localStorage.getItem('or_key');
+  if(!key){alert('ضع مفتاح OpenRouter أولاً من ⚙️');return;}
+  try{
+    const res=await fetch('https://openrouter.ai/api/v1/models',{headers:{'Authorization':'Bearer '+key}});
+    const d=await res.json();
+    const free=d.data.filter(m=>m.id.includes(':free'));
+    const sel=document.getElementById('modelSelect'); sel.innerHTML='';
+    const groups={
+      '🇺🇸 OpenAI':free.filter(m=>m.id.startsWith('openai/')),
+      '🇨🇳 صينية':free.filter(m=>/deepseek|qwen|moonshot|z-ai|minimax|tencent|nano-banana/.test(m.id)),
+      '🦙 أخرى':free.filter(m=>!m.id.startsWith('openai/')&&!/deepseek|qwen|moonshot|z-ai|minimax|tencent|nano-banana/.test(m.id))
+    };
+    for(const[g,ms]of Object.entries(groups)){
+      if(!ms.length)continue;
+      const og=document.createElement('optgroup'); og.label=g;
+      ms.slice(0,12).forEach(m=>{const op=document.createElement('option');op.value=m.id;op.textContent=(m.name||m.id)+' (مجاني)';og.appendChild(op);});
+      sel.appendChild(og);
+    }
+    alert('✅ تم التحديث: '+free.length+' نموذج مجاني');
+  }catch(e){alert('❌ '+e.message);}
+}
+
+// ═══════════ المولدات الصينية والمميزة ═══════════
+const CN={
+  deepseek:{m:'deepseek/deepseek-chat-v3-0324:free',i:'deepseekInput',r:'deepseekResult',n:'DeepSeek'},
+  qwen:{m:'qwen/qwen-2.5-72b-instruct:free',i:'qwenInput',r:'qwenResult',n:'Qwen'},
+  kimi:{m:'moonshotai/kimi-k2-instruct:free',i:'kimiInput',r:'kimiResult',n:'Kimi'},
+  glm:{m:'z-ai/glm-4.5-air:free',i:'glmInput',r:'glmResult',n:'GLM'},
+  minimax:{m:'minimax/minimax-01:free',i:'minimaxInput',r:'minimaxResult',n:'MiniMax'},
+  hunyuan:{m:'tencent/hunyuan-large:free',i:'hunyuanInput',r:'hunyuanResult',n:'Hunyuan'},
+  nanobanana:{m:'nano-banana/nano-banana-pro:free',i:'nanobananaInput',r:'nanobananaResult',n:'Nano Banana Pro'}
+};
+async function askChina(w){
+  const cfg=CN[w], q=document.getElementById(cfg.i).value.trim();
+  const key=localStorage.getItem('or_key');
+  if(!q)return alert('اكتب سؤالك أولاً');
+  if(!key)return alert('ضع مفتاح OpenRouter من ⚙️ أولاً');
+  const r=document.getElementById(cfg.r); r.innerHTML='<span class="loader"></span> '+cfg.n+' يفكر...';
+  try{
+    const res=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+      body:JSON.stringify({model:cfg.m,messages:[{role:'system',content:'أنت مساعد ذكي متميز. أجب بالعربية.'},{role:'user',content:q}],max_tokens:900})
+    });
+    if(res.status===429)throw new Error('النموذج مشغول حالياً');
+    const d=await res.json();
+    if(!d.choices)throw new Error(d.error?.message||'خطأ');
+    r.innerHTML=d.choices[0].message.content;
+  }catch(e){r.innerHTML='❌ '+e.message;}
+}
+
+// ═══════════ الفيديو الصيني ═══════════
+const vidModels=['THUDM/CogVideoX-5b','damo-vilab/text-to-video-ms-1.7b','Ali-ViLab/text-to-video-ms-1.7b','TMElyralab/MuseV'];
+async function generateChinaVideoSmart(){
+  const p=document.getElementById('chinaVideoPrompt').value.trim();
+  const key=localStorage.getItem('hf_key');
+  if(!p)return alert('اكتب وصف الفيديو أولاً');
+  if(!key){alert('ضع مفتاح Hugging Face من ⚙️ أولاً');return;}
+  const r=document.getElementById('chinaVideoResult');
+  r.innerHTML='<span class="loader"></span> جارٍ تجربة النماذج الصينية...';
+  for(let i=0;i<vidModels.length;i++){
+    try{
+      r.innerHTML=`<span class="loader"></span> جرّب ${i+1}/${vidModels.length}: ${vidModels[i].split('/')[1]}...`;
+      const res=await fetch('https://api-inference.huggingface.co/models/'+vidModels[i],{
+        method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({inputs:p})
+      });
+      if(res.ok){
+        const blob=await res.blob();
+        const url=URL.createObjectURL(blob);
+        r.innerHTML=`<video controls src="${url}" style="width:100%"></video><br><a href="${url}" download="basidi-vid.mp4" style="margin-top:8px;display:inline-block">📥 تحميل</a>`;
+        return;
+      }
+      const err=await res.json().catch(()=>({}));
+      if(err.error?.includes('load')) await new Promise(x=>setTimeout(x,3000));
+    }catch(e){}
+  }
+  // بديل تلقائي
+  r.innerHTML='<span class="loader"></span> النماذج مشغولة، بديل الصور المتحركة...';
+  const imgs=[p+' establishing',p+' close-up',p+' action',p+' finale']
+    .map(s=>'https://image.pollinations.ai/prompt/'+encodeURIComponent(s)+'?width=512&height=512&nologo=true');
+  setTimeout(()=>{
+    r.innerHTML=`<div style="position:relative;width:100%;height:240px;border-radius:14px;overflow:hidden;background:#0b1a2c">
+      ${imgs.map((s,i)=>`<img src="${s}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:scene 8s infinite;animation-delay:${i*2}s">`).join('')}
+    </div><style>@keyframes scene{0%,10%{opacity:1}15%,85%{opacity:0}90%,100%{opacity:0}}</style>`;
+  },900);
+}
+
+// ═══════════ الصوت ═══════════
+let recog=null;
+function toggleVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('استخدم Chrome أو Edge');return;}
+  if(recog){recog.stop();recog=null;return;}
+  recog=new SR();
+  const l=document.documentElement.lang;
+  recog.lang=l==='ar'?'ar-SA':l==='fr'?'fr-FR':'en-US';
+  recog.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript;sendChat();};
+  recog.start();
+}
+function speakText(t,l){
+  if(!('speechSynthesis'in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang=l||(document.documentElement.lang==='ar'?'ar-SA':document.documentElement.lang==='fr'?'fr-FR':'en-US');
+  speechSynthesis.speak(u);
+}
+function speakInput(){const t=document.getElementById('extraInput').value.trim();if(t)speakText(t);else alert('اكتب نصاً أولاً');}
+
+// ═══════════ الصور والفيديو والأكواد ═══════════
+function generateImage(){
+  const p=document.getElementById('imagePrompt').value.trim();
+  if(!p)return alert('اكتب وصفاً');
+  const r=document.getElementById('imageResult'); r.innerHTML='<span class="loader"></span>';
+  const u='https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?width=768&height=768&nologo=true';
+  const img=new Image();
+  img.onload=()=>r.innerHTML=`<img src="${u}"><br><a href="${u}" download="basidi.png">📥 تحميل</a>`;
+  img.onerror=()=>r.innerHTML='❌ فشل التوليد';
+  img.src=u;
+}
+function generateVideo(){
+  const p=document.getElementById('videoPrompt').value.trim();
+  if(!p)return alert('اكتب وصفاً');
+  const r=document.getElementById('videoResult'); r.innerHTML='<span class="loader"></span>';
+  const imgs=[p+' establishing shot',p+' close-up',p+' action',p+' finale']
+    .map(s=>'https://image.pollinations.ai/prompt/'+encodeURIComponent(s)+'?width=512&height=512&nologo=true');
+  setTimeout(()=>{
+    r.innerHTML=`<div style="position:relative;width:100%;height:240px;border-radius:14px;overflow:hidden;background:#0b1a2c">
+      ${imgs.map((s,i)=>`<img src="${s}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:scene 8s infinite;animation-delay:${i*2}s">`).join('')}
+    </div><style>@keyframes scene{0%,10%{opacity:1}15%,85%{opacity:0}90%,100%{opacity:0}}</style>`;
+  },900);
+}
+async function generateCode(){
+  const desc=document.getElementById('codeDesc').value.trim();
+  const lang=document.getElementById('codeLang').value;
+  if(!desc)return alert('اكتب وصف الكود');
+  const r=document.getElementById('codeResult'); r.innerHTML='<span class="loader"></span> جارٍ كتابة الكود...';
+  try{
+    const res=await fetch('https://text.pollinations.ai/'+encodeURIComponent('Write '+lang+' code for: '+desc+'. Only code with minimal comments.'));
+    const txt=await res.text();
+    r.innerHTML=`<pre>${txt.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+      <button class="btn" style="margin-top:8px" onclick="copyCode()">📄 نسخ</button>`;
+    window.gCode=txt;
+  }catch(e){r.innerHTML='❌ '+e.message;}
+}
+function copyCode(){if(navigator.clipboard&&window.gCode)navigator.clipboard.writeText(window.gCode).then(()=>alert('✅ تم النسخ'));}
+
+// ═══════════ الرفع ═══════════
+async function catbox(file){
+  const fd=new FormData();
+  fd.append('reqtype','fileupload');fd.append('fileToUpload',file);
+  const res=await fetch('https://catbox.moe/user/api.php',{method:'POST',body:fd});
+  if(!res.ok)throw new Error('فشل الرفع');
+  const u=await res.text();
+  if(!u.startsWith('http'))throw new Error('الخدمة محجوبة من بلدك');
+  return u;
+}
+function showUp(id,u){
+  const r=document.getElementById(id);
+  r.innerHTML=`<a href="${u}" target="_blank">📎 فتح الرابط</a>
+    <input value="${u}" readonly onclick="this.select()" style="margin-top:8px;font-size:12px;width:100%;padding:8px;border:1px solid #d4ecff;border-radius:10px;background:#fff">`;
+}
+async function uploadImage(){
+  const f=document.getElementById('upImg').files[0];
+  if(!f)return alert('اختر صورة');
+  const r=document.getElementById('upImgRes'); r.innerHTML='<span class="loader"></span>';
+  try{showUp('upImgRes',await catbox(f));}catch(e){r.innerHTML='❌ '+e.message;}
+}
+async function uploadVideo(){
+  const f=document.getElementById('upVid').files[0];
+  if(!f)return alert('اختر فيديو');
+  const r=document.getElementById('upVidRes'); r.innerHTML='<span class="loader"></span>';
+  try{showUp('upVidRes',await catbox(f));}catch(e){r.innerHTML='❌ '+e.message;}
+}
+
+// ═══════════ QR + إزالة الخلفية ═══════════
+function genQR(){
+  const t=document.getElementById('extraInput').value.trim();
+  if(!t)return alert('أدخل نصاً أو رابطاً');
+  document.getElementById('extraRes').innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(t)}" alt="QR">`;
+}
+async function removeBG(){
+  const fi=document.createElement('input');
+  fi.type='file';fi.accept='image/*';fi.click();
+  fi.onchange=async()=>{
+    const f=fi.files[0]; if(!f)return;
+    const r=document.getElementById('extraRes');
+    r.innerHTML='<span class="loader"></span> تحميل النموذج أول مرة (~80MB)... دقيقة تقريباً';
+    try{
+      const {removeBackground}=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
+      r.innerHTML='<span class="loader"></span> إزالة الخلفية...';
+      const blob=await removeBackground(f);
+      const u=URL.createObjectURL(blob);
+      r.innerHTML=`<img src="${u}" style="background:repeating-conic-gradient(#ccc 0% 25%,#fff 0% 50%);background-size:14px 14px"><br><a href="${u}" download="basidi-nobg.png">📥 تحميل PNG</a>`;
+    }catch(e){r.innerHTML='❌ '+e.message;}
+  };
+}
+
+// ═══════════ ترحيب ═══════════
+addMsg('bot','💧 مرحباً بك في Basidi!\nتم إضافة نموذج Nano Banana Pro بنجاح. اختر النموذج أو استخدم البطاقة الخاصة به واسأل ما شئت.');
+</script>
+</body>
+</html>
