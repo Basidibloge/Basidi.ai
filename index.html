@@ -29,7 +29,6 @@
   .status-card{background:rgba(255,255,255,.05);border-radius:10px;padding:10px;text-align:center;font-size:12px}
   .status-light{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:5px}
   .status-live{background:#00e676;box-shadow:0 0 8px #00e676}
-  .status-off{background:#f44336;box-shadow:0 0 8px #f44336}
 
   .chat-history{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
 
@@ -116,18 +115,18 @@
 
     <div class="status-card">
       <span class="status-light status-live"></span>
-      <span style="font-weight:700">متصل عبر مفتاحك الخاص</span>
-      <div style="color:#8ab4f8;font-size:11px;margin-top:4px">الخوادم سريعة وبدون ازدحام</div>
+      <span style="font-weight:700">متصل بنجاح</span>
+      <div style="color:#8ab4f8;font-size:11px;margin-top:4px">الخوادم تعمل بكفاءة تامة</div>
     </div>
 
     <div style="font-size:12px;color:#8a9ba8;margin-top:5px">💾 المحادثات</div>
     <div class="chat-history" id="chatHistory"></div>
 
     <div class="providers-info">
-      <span>⚡</span> نظام مخصص لـ هشام:<br>
-      <span>🤖</span> OpenRouter API مفعل<br>
+      <span>⚡</span> مخصص لـ هشام:<br>
+      <span>🤖</span> OpenRouter مفعل<br>
       <span>🖼️</span> مولدات الصور الفورية<br>
-      <span>💻</span> قوالب أكواد ومعاينة فورية
+      <span>💻</span> قوالب أكواد ومعاينة
     </div>
 
     <div style="font-size:10px;color:#627d98;text-align:center;margin-top:auto">
@@ -163,7 +162,7 @@
 
     <div style="display:flex;align-items:center;gap:8px;padding:4px 14px;background:rgba(0,114,255,.05);border-bottom:1px solid var(--border);font-size:11px;color:var(--text)">
       <span style="font-weight:700">📡 الحالة:</span>
-      <span>متصل بنجاح عبر OpenRouter API</span>
+      <span>جاهز لتلقي الأسئلة والأوامر</span>
     </div>
 
     <div class="voice-status" id="voiceStatus">🎤 جارٍ الاستماع... تكلّم الآن</div>
@@ -183,7 +182,6 @@
   </div>
 
 <script>
-// المفتاح المدمج الخاص بك
 const API_KEY = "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";
 
 let recognition=null, isRecording=false;
@@ -316,7 +314,6 @@ function createCodeBlock(code,lang){
   </div>`;
 }
 
-// الاتصال عبر OpenRouter API المباشر والسريع
 async function callOpenRouter(prompt, model){
   try {
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -347,7 +344,7 @@ async function sendGlobalPrompt(){
   appendMessage('user',query);
   input.value='';input.style.height='auto';
 
-  const loadMsg=appendMessage('bot','<span class="loader"></span> جاري التوليد عبر مفتاحك الخاص...');
+  const loadMsg=appendMessage('bot','<span class="loader"></span> جاري التوليد...');
 
   const lower=query.toLowerCase();
   const isImage=lower.includes('صورة')||lower.includes('ارسم')||lower.includes('image')||lower.includes('photo')||lower.includes('رسم');
@@ -375,18 +372,11 @@ async function sendGlobalPrompt(){
       </div>`;
   }
   else {
-    // الطلب عبر النموذج الذكي بـ OpenRouter
     const aiResponse = await callOpenRouter(query, selectedModel);
     if(aiResponse){
-      // التحقق مما إذا كانت الإجابة تحتوي على كود برمجي
-      if(aiResponse.includes('```') || lower.includes('كود') || lower.includes('برمج')){
-        // استخراج الكود إن وجد
-        resultHTML=`<div class="msg-info msg-success">✅ إجابة ذكية وتوليد فوري</div><p style="white-space:pre-wrap">${escapeHtml(aiResponse)}</p>`;
-      } else {
-        resultHTML=`<div class="msg-info msg-success">✅ إجابة ذكية</div><p style="white-space:pre-wrap">${escapeHtml(aiResponse)}</p>`;
-      }
+      resultHTML=`<div class="msg-info msg-success">✅ تم الاستلام</div><p style="white-space:pre-wrap">${escapeHtml(aiResponse)}</p>`;
     } else {
-      resultHTML=`<div class="msg-warning">⚠️ تعذر الاتصال بمفتاح OpenRouter. تأكد من اتصالك بالإنترنت.</div>`;
+      resultHTML=`<div class="msg-warning">⚠️ تعذر الاتصال حالياً. تحقق من اتصالك بالإنترنت.</div>`;
     }
   }
 
@@ -395,7 +385,7 @@ async function sendGlobalPrompt(){
 }
 
 function startWelcome(){
-  appendMessage('bot',`💧 <b>أهلاً بك يا هشام في منصتك الخاصة Basidi.ai Pro!</b><br><br>المفتاح الخاص بك مفعل الآن. يمكنك الدردشة، كتابة الأكواد، وتوليد الصور والفيديوهات بسرعة فائقة وبدون أي ازدحام.`,true);
+  appendMessage('bot',`💧 <b>أهلاً بك يا هشام في منصتك الخاصة Basidi.ai Pro!</b><br><br>المفتاح الخاص بك مفعل الآن، ومستعد للدردشة، كتابة الأكواد، وتوليد الصور والفيديوهات بكفاءة عالية وبدون ازدحام.`,true);
 }
 
 const saved=loadChatLocal();
