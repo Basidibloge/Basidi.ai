@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Basidi.ai — مساعد ذكي</title>
+  <title>Basidi.ai — مساعد ذكي واستوديو الأوامر</title>
   <style>
     :root {
       --bg-main: #070b14;
-      --bg-panel: rgba(15, 23, 42, 0.72);
-      --bg-card: rgba(30, 41, 59, 0.55);
+      --bg-panel: rgba(15, 23, 42, 0.78);
+      --bg-card: rgba(30, 41, 59, 0.6);
       --accent: #00d2ff;
       --accent-2: #2563eb;
       --gold: #f5b942;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.18);
+      --border: rgba(148, 163, 184, 0.2);
       --user-bubble: linear-gradient(135deg, #1d4ed8, #0284c7);
-      --ai-bubble: rgba(15, 23, 42, 0.88);
+      --ai-bubble: rgba(15, 23, 42, 0.9);
     }
 
     * {
@@ -40,7 +40,7 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       backdrop-filter: blur(18px);
     }
@@ -49,6 +49,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 12px 16px;
       background: var(--bg-panel);
@@ -77,17 +78,17 @@
     .brand-title {
       font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: 0.3px;
     }
 
     .brand-sub {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
     .controls {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -97,19 +98,26 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg-card);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: 0.2s ease;
     }
 
     select {
       padding: 8px 10px;
-      max-width: 155px;
+      max-width: 170px;
     }
 
     button.icon-btn {
       padding: 8px 11px;
       font-weight: 600;
+    }
+
+    button.mode-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101d;
+      border-color: transparent;
+      font-weight: 700;
     }
 
     button:hover, select:hover {
@@ -134,21 +142,21 @@
     .welcome {
       margin: auto;
       text-align: center;
-      max-width: 480px;
-      padding: 24px 18px;
+      max-width: 520px;
+      padding: 22px 18px;
       border-radius: 18px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
     }
 
     .welcome h1 {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       margin-bottom: 8px;
       color: var(--accent);
     }
 
     .welcome p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
       line-height: 1.6;
       margin-bottom: 14px;
@@ -172,7 +180,7 @@
     .msg {
       display: flex;
       flex-direction: column;
-      max-width: 86%;
+      max-width: 88%;
       gap: 4px;
     }
 
@@ -188,7 +196,7 @@
       padding: 12px 15px;
       border-radius: 16px;
       line-height: 1.65;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       white-space: pre-wrap;
       word-break: break-word;
       border: 1px solid var(--border);
@@ -235,7 +243,7 @@
       border: none;
       color: var(--text);
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       line-height: 1.5;
       resize: none;
       max-height: 150px;
@@ -274,15 +282,16 @@
         <div class="brand-badge">B</div>
         <div>
           <div class="brand-title">Basidi.ai</div>
-          <div class="brand-sub">واجهة ذكاء اصطناعي آمنة</div>
+          <div class="brand-sub">محرك Gemini المجاني + استوديو أوامر الصور والفيديو</div>
         </div>
       </div>
 
       <div class="controls">
+        <button id="chatModeBtn" class="icon-btn mode-btn active" type="button">دردشة</button>
+        <button id="mediaModeBtn" class="icon-btn mode-btn" type="button">أوامر صورة/فيديو</button>
         <select id="modelSelect" aria-label="اختيار النموذج">
-          <option value="gpt-oss:120b-cloud">gpt-oss:120b-cloud</option>
-          <option value="deepseek-v3.1:671b-cloud">deepseek-v3.1:671b-cloud</option>
-          <option value="qwen3-coder:480b-cloud">qwen3-coder:480b-cloud</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
         </select>
         <button id="clearBtn" class="icon-btn" type="button" title="محادثة جديدة">جديد</button>
       </div>
@@ -291,22 +300,22 @@
     <main id="chatArea" class="chat-area">
       <div id="welcomeBox" class="welcome">
         <h1>مرحباً بك في Basidi.ai</h1>
-        <p>اكتب سؤالك أو فكرتك هنا وسأجيبك عبر الوسيط الآمن دون كشف مفاتيح الربط.</p>
+        <p>اسأل في الدردشة العادية أو انتقل إلى <strong>أوامر صورة/فيديو</strong> لتحويل فكرتك إلى أوامر تفصيلية جاهزة لأدوات الصور والفيديو.</p>
         <div class="chips">
-          <button class="chip" type="button" data-prompt="اعطني ملخصاً سريعاً ومفيداً عن الذكاء الاصطناعي.">ملخص سريع</button>
-          <button class="chip" type="button" data-prompt="ساعدني في كتابة خطة عمل بسيطة وواضحة خطوة بخطوة.">خطة عمل</button>
-          <button class="chip" type="button" data-prompt="اشرح لي فكرة برمجية بأسلوب مبسط وسهل الفهم.">شرح مبسط</button>
+          <button class="chip" type="button" data-prompt="اعطني فكرة فيديو قصير مشوق مع وصف للمشاهد والحركة والصوت.">فكرة فيديو</button>
+          <button class="chip" type="button" data-prompt="اكتب لي وصفاً تفصيلياً لصورة فنية عالية الجودة بإضاءة سينمائية.">وصف صورة</button>
+          <button class="chip" type="button" data-prompt="ساعدني في صياغة قصة قصيرة مشوقة باللغة العربية.">قصة قصيرة</button>
         </div>
       </div>
     </main>
 
     <div class="composer-wrap">
       <form id="chatForm" class="composer">
-        <textarea id="promptInput" rows="1" placeholder="اكتب رسالتك هنا..." required></textarea>
+        <textarea id="promptInput" rows="1" placeholder="اكتب رسالتك أو فكرة المشهد هنا..." required></textarea>
         <button id="sendBtn" class="send-btn" type="submit">إرسال</button>
       </form>
       <div class="status-bar">
-        <span id="statusText">جاهز</span>
+        <span id="statusText">جاهز — وضع الدردشة</span>
         <span>Enter للإرسال</span>
       </div>
     </div>
@@ -315,7 +324,13 @@
   <script>
     const AI_CONFIG = {
       proxyUrl: "https://holy-voice-fa49.basidibloge.workers.dev",
-      defaultModel: "gpt-oss:120b-cloud"
+      defaultModel: "gemini-2.5-flash"
+    };
+
+    const SYSTEM_PROMPTS = {
+      chat: "أنت مساعد ذكي مفيد وواضح، تجيب بدقة واحترام باللغة التي يكتب بها المستخدم.",
+      media:
+        "أنت خبير في كتابة أوامر توليد الصور والفيديو (Image & Video Prompts). عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مفصلاً ومباشراً باللغة الإنجليزية جاهزاً للنسخ لأدوات توليد الصور والفيديو، 2) شرحاً واضحاً للمشهد وحركة الكاميرا والإضاءة والجو العام بالعربية."
     };
 
     const chatArea = document.getElementById("chatArea");
@@ -324,16 +339,27 @@
     const promptInput = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
     const clearBtn = document.getElementById("clearBtn");
+    const chatModeBtn = document.getElementById("chatModeBtn");
+    const mediaModeBtn = document.getElementById("mediaModeBtn");
     const modelSelect = document.getElementById("modelSelect");
     const statusText = document.getElementById("statusText");
 
-    let messages = [
-      {
-        role: "system",
-        content: "أنت مساعد ذكي مفيد وواضح، تجيب بدقة واحترام باللغة التي يكتب بها المستخدم."
-      }
-    ];
+    let currentMode = "chat";
+    let messages = [{ role: "system", content: SYSTEM_PROMPTS.chat }];
     let isSending = false;
+
+    function updateModeUI(mode) {
+      currentMode = mode;
+      chatModeBtn.classList.toggle("active", mode === "chat");
+      mediaModeBtn.classList.toggle("active", mode === "media");
+      promptInput.placeholder =
+        mode === "media"
+          ? "اكتب فكرة الصورة أو الفيديو (مثلاً: مشهد غروب فوق الصحراء بحركة كاميرا بطيئة)..."
+          : "اكتب رسالتك هنا...";
+      statusText.textContent =
+        mode === "media" ? "جاهز — وضع أوامر صورة/فيديو" : "جاهز — وضع الدردشة";
+      messages = [{ role: "system", content: SYSTEM_PROMPTS[mode] }];
+    }
 
     function autoResizeTextarea() {
       promptInput.style.height = "auto";
@@ -370,30 +396,30 @@
 
       isSending = true;
       sendBtn.disabled = true;
-      statusText.textContent = "جاري التفكير...";
+      statusText.textContent = "جاري المعالجة...";
+
+      const formattedInput =
+        currentMode === "media"
+          ? `صمم أمراً احترافياً للصورة والفيديو بناءً على هذه الفكرة: ${cleanText}`
+          : cleanText;
 
       appendMessage("user", cleanText);
-      messages.push({ role: "user", content: cleanText });
+      messages.push({ role: "user", content: formattedInput });
 
       const aiBubble = appendMessage("assistant", "...");
-      let fullReply = "";
 
       try {
         const response = await fetch(AI_CONFIG.proxyUrl, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             model: modelSelect.value || AI_CONFIG.defaultModel,
-            messages: messages,
-            stream: false
+            messages: messages
           })
         });
 
         const rawText = await response.text();
         let data = null;
-
         try {
           data = JSON.parse(rawText);
         } catch (_) {
@@ -409,10 +435,8 @@
           throw new Error(errMsg);
         }
 
-        fullReply =
+        const fullReply =
           data?.choices?.[0]?.message?.content ||
-          data?.message?.content ||
-          data?.response ||
           "لم يرد النموذج بنص واضح.";
 
         aiBubble.textContent = fullReply;
@@ -427,6 +451,9 @@
         chatArea.scrollTop = chatArea.scrollHeight;
       }
     }
+
+    chatModeBtn.addEventListener("click", () => updateModeUI("chat"));
+    mediaModeBtn.addEventListener("click", () => updateModeUI("media"));
 
     chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -446,12 +473,7 @@
     });
 
     clearBtn.addEventListener("click", () => {
-      messages = [
-        {
-          role: "system",
-          content: "أنت مساعد ذكي مفيد وواضح، تجيب بدقة واحترام باللغة التي يكتب بها المستخدم."
-        }
-      ];
+      messages = [{ role: "system", content: SYSTEM_PROMPTS[currentMode] }];
       chatArea.innerHTML = "";
       if (welcomeBox) {
         welcomeBox.style.display = "block";
@@ -468,4 +490,4 @@
     });
   </script>
 </body>
-  </html>
+</html>
