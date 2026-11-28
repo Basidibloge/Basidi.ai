@@ -321,7 +321,7 @@
     const AI_CONFIG = {
       proxyUrl: "https://holy-voice-fa49.basidibloge.workers.dev",
       defaultModel: "gemini-3.8-flash",
-      timeoutMs: 18000
+      timeoutMs: 35000
     };
 
     const SYSTEM_PROMPTS = {
@@ -406,35 +406,19 @@
       return bubble;
     }
 
-    async function postToProxy(payload, signal) {
-      let lastErr = null;
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        try {
-          const response = await fetch(AI_CONFIG.proxyUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: signal,
-            body: JSON.stringify(payload)
-          });
-          return response;
-        } catch (err) {
-          if (err.name === "AbortError") throw err;
-          lastErr = err;
-          if (attempt === 1) {
-            await new Promise((r) => setTimeout(r, 900));
-          }
-        }
-      }
-      throw lastErr || new Error("تعذر الاتصال بالخادم.");
-    }
-
     async function sendMessage(text) {
       const cleanText = text.trim();
       if (!cleanText || isSending) return;
 
       isSending = true;
       sendBtn.disabled = true;
-      statusText.textContent = "جاري المعالجة...";
+
+      const startedAt = Date.now();
+      statusText.textContent = "جاري المعالجة... 0s";
+      const elapsedInterval = setInterval(() => {
+        const secs = Math.floor((Date.now() - startedAt) / 1000);
+        statusText.textContent = `جاري المعالجة... ${secs}s`;
+      }, 1000);
 
       let formattedInput = cleanText;
       if (currentMode === "media") {
@@ -452,17 +436,19 @@
 
       try {
         const contextMessages = fastMode
-          ? [messages[0], ...messages.slice(-4)]
-          : [messages[0], ...messages.slice(-8)];
+          ? [messages[0], ...messages.slice(-2)]
+          : [messages[0], ...messages.slice(-6)];
 
-        const response = await postToProxy(
-          {
+        const response = await fetch(AI_CONFIG.proxyUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
             model: AI_CONFIG.defaultModel,
             fastMode: fastMode,
             messages: contextMessages
-          },
-          controller.signal
-        );
+          })
+        });
 
         const rawText = await response.text();
         let data = null;
@@ -485,17 +471,19 @@
           data?.choices?.[0]?.message?.content ||
           "لم يرد النموذج بنص واضح.";
 
+        const totalSecs = ((Date.now() - startedAt) / 1000).toFixed(1);
         aiBubble.textContent = fullReply;
         messages.push({ role: "assistant", content: fullReply });
-        statusText.textContent = "تم الرد";
+        statusText.textContent = `تم الرد في ${totalSecs}s`;
       } catch (err) {
         const msg =
           err.name === "AbortError"
-            ? "انتهت مهلة الانتظار (الرد استغرق وقتاً طويلاً)، أعد المحاولة."
+            ? "انتهت مهلة الانتظار (35s)، السيرفر يستغرق وقتاً أطول من المعتاد؛ جرّب بعد قليل."
             : `تعذر إتمام الطلب: ${err.message}`;
         aiBubble.textContent = msg;
         statusText.textContent = "حدث خطأ";
       } finally {
+        clearInterval(elapsedInterval);
         clearTimeout(timer);
         isSending = false;
         sendBtn.disabled = false;
