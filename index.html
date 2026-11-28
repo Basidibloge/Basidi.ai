@@ -1,577 +1,471 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Basidi.ai</title>
-<style>
-  :root{
-    --bg:#121213;
-    --surface:#1c1c1f;
-    --surface-2:#252529;
-    --border:rgba(255,255,255,.09);
-    --text:#f3f4f6;
-    --muted:#9ca3af;
-    --muted-2:#6b7280;
-    --accent:#4f7cff;
-    --accent-soft:rgba(79,124,255,.16);
-    --danger:#ef4444;
-  }
-  *{box-sizing:border-box}
-  html,body{
-    margin:0;min-height:100vh;background:var(--bg);color:var(--text);
-    font-family:system-ui,-apple-system,"Segoe UI",sans-serif
-  }
-  body{display:flex;flex-direction:column}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Basidi.ai — مساعد ذكي</title>
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-panel: rgba(15, 23, 42, 0.72);
+      --bg-card: rgba(30, 41, 59, 0.55);
+      --accent: #00d2ff;
+      --accent-2: #2563eb;
+      --gold: #f5b942;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --user-bubble: linear-gradient(135deg, #1d4ed8, #0284c7);
+      --ai-bubble: rgba(15, 23, 42, 0.88);
+    }
 
-  button,input,textarea{
-    font-family:inherit;color:var(--text);background:var(--surface);
-    border:1px solid var(--border)
-  }
-  button{cursor:pointer;transition:.15s}
-  button:hover{background:var(--surface-2)}
-  button:disabled{opacity:.45;cursor:default}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  .top-bar{
-    position:sticky;top:0;z-index:20;
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
-    padding:10px 14px;background:rgba(18,18,19,.92);backdrop-filter:blur(10px)
-  }
-  .top-grp{display:flex;align-items:center;gap:8px}
-  .pill-btn{
-    border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;
-    display:inline-flex;align-items:center;gap:6px
-  }
-  .status-txt{font-size:12px;color:var(--muted);padding:4px 8px}
+    html, body {
+      height: 100%;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(37, 99, 235, 0.16), transparent 45%),
+        var(--bg-main);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic", sans-serif;
+      overflow: hidden;
+    }
 
-  .main-wrap{
-    flex:1;width:100%;max-width:680px;margin:0 auto;
-    padding:12px 14px 120px;display:flex;flex-direction:column;gap:14px
-  }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      backdrop-filter: blur(18px);
+    }
 
-  .center-hero{
-    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:24px 4px 10px;gap:18px;width:100%
-  }
-  .big-brand{
-    font-size:42px;font-weight:800;letter-spacing:2px;margin:0;
-    color:var(--text);text-align:center
-  }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
 
-  .composer-card{
-    width:100%;background:var(--surface);border:1px solid var(--border);
-    border-radius:24px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:12px;
-    box-shadow:0 12px 30px rgba(0,0,0,.35)
-  }
-  #promptInput,#dockInput{
-    width:100%;background:transparent;border:none;padding:2px 4px;
-    min-height:54px;max-height:150px;resize:none;font-size:15px;line-height:1.55
-  }
-  #dockInput{min-height:38px}
-  #promptInput::placeholder,#dockInput::placeholder{color:var(--muted-2)}
-  #promptInput:focus,#dockInput:focus,input:focus{outline:none}
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  .composer-foot{
-    display:flex;align-items:center;justify-content:space-between;gap:8px
-  }
-  .foot-left{display:flex;align-items:center;gap:10px}
-  .circle-act{
-    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-    background:transparent;border:none;color:var(--muted);font-size:18px
-  }
-  .circle-act:hover{background:var(--surface-2);color:var(--text)}
-  .mode-switch{display:inline-flex;align-items:center;gap:6px;font-size:13px}
-  .mode-btn{
-    background:none;border:none;padding:4px 6px;border-radius:10px;
-    font-weight:600;color:var(--muted-2);font-size:13px
-  }
-  .mode-btn.active{color:var(--text)}
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #04101d;
+      box-shadow: 0 0 18px rgba(0, 210, 255, 0.35);
+    }
 
-  .foot-right{display:flex;align-items:center;gap:8px}
-  .mic-btn{
-    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-    background:transparent;border:none;color:var(--muted);font-size:16px
-  }
-  .mic-btn.listening{color:#fff;background:var(--danger)}
-  .send-circle{
-    width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
-    background:#3a3a40;border:none;color:#d1d5db;font-size:17px;font-weight:700
-  }
-  .send-circle.ready{background:var(--text);color:var(--bg)}
-  .send-circle.stop{background:var(--danger);color:#fff}
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
 
-  .sub-panel{
-    width:100%;background:var(--surface);border:1px solid var(--border);
-    border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:10px
-  }
-  .sub-row{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    flex-wrap:wrap;font-size:13px;color:var(--muted)
-  }
-  .sub-action{
-    background:none;border:none;padding:4px 8px;border-radius:10px;
-    font-size:13px;color:var(--text);font-weight:600;
-    display:inline-flex;align-items:center;gap:6px
-  }
-  .sub-action:hover{background:var(--surface-2)}
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
 
-  .chips-row{
-    width:100%;display:flex;align-items:center;gap:8px;overflow-x:auto;
-    scrollbar-width:none;padding-bottom:2px
-  }
-  .chips-row::-webkit-scrollbar{display:none}
-  .chip-btn{
-    flex-shrink:0;border-radius:999px;padding:8px 14px;font-size:13px;
-    color:var(--muted);background:var(--surface);display:inline-flex;align-items:center;gap:6px
-  }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-  .inspire-link{
-    margin-top:6px;background:none;border:none;color:var(--muted-2);
-    font-size:13.5px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px
-  }
-  .inspire-link:hover{color:var(--muted);background:none}
+    select, button {
+      font-family: inherit;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-card);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
 
-  .chat-stream{display:flex;flex-direction:column;gap:12px;width:100%}
-  .qa-pair{display:flex;flex-direction:column;gap:8px}
-  .bubble-q{
-    align-self:flex-start;max-width:86%;background:var(--accent-soft);
-    border:1px solid rgba(79,124,255,.28);border-radius:16px;
-    padding:11px 14px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word
-  }
-  .bubble-a{
-    align-self:stretch;background:var(--surface);border:1px solid var(--border);
-    border-radius:16px;padding:12px 15px;font-size:14.5px;line-height:1.75;
-    white-space:pre-wrap;word-break:break-word
-  }
-  .a-label{font-size:12px;font-weight:700;color:#93c5fd;margin-bottom:4px}
-  .a-actions{display:flex;gap:8px;margin-top:8px}
-  .mini-btn{border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted)}
+    select {
+      padding: 8px 10px;
+      max-width: 155px;
+    }
 
-  .dock-bottom{
-    position:fixed;bottom:0;left:0;right:0;z-index:18;
-    background:linear-gradient(to top,var(--bg) 72%,transparent);
-    padding:10px 14px 12px;display:none
-  }
-  .dock-bottom.show{display:block}
-  .dock-in{max-width:680px;margin:0 auto}
+    button.icon-btn {
+      padding: 8px 11px;
+      font-weight: 600;
+    }
 
-  .drawer-bg{
-    position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;
-    display:none;justify-content:flex-start
-  }
-  .drawer-bg.open{display:flex}
-  .drawer{
-    width:min(340px,90vw);height:100%;background:var(--surface);
-    padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto
-  }
-  .drawer-head{display:flex;align-items:center;justify-content:space-between}
-  .mail-box{
-    background:var(--surface-2);border-radius:14px;padding:12px;
-    display:flex;flex-direction:column;gap:8px
-  }
-  .mail-box input{border-radius:12px;padding:9px 12px;width:100%}
-  .hint{font-size:11.5px;color:var(--muted);line-height:1.5}
-  .hist-item{
-    background:var(--surface-2);border-radius:12px;padding:10px 12px;
-    display:flex;flex-direction:column;gap:4px;text-align:right
-  }
-  .hist-title{font-size:13px;font-weight:700}
-  .hist-date{font-size:11px;color:var(--muted)}
-</style>
+    button:hover, select:hover {
+      border-color: var(--accent);
+    }
+
+    button:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .welcome {
+      margin: auto;
+      text-align: center;
+      max-width: 480px;
+      padding: 24px 18px;
+      border-radius: 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    .welcome h1 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .welcome p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+      gap: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-start;
+    }
+
+    .msg.assistant {
+      align-self: flex-end;
+    }
+
+    .bubble {
+      padding: 12px 15px;
+      border-radius: 16px;
+      line-height: 1.65;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--border);
+    }
+
+    .msg.user .bubble {
+      background: var(--user-bubble);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.assistant .bubble {
+      background: var(--ai-bubble);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .role-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .composer-wrap {
+      padding: 10px 14px 14px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 10px;
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      resize: none;
+      max-height: 150px;
+      min-height: 24px;
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101d;
+      border: none;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status-bar {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+  </style>
 </head>
 <body>
-
-<header class="top-bar">
-  <div class="top-grp">
-    <button id="drawerBtn" class="pill-btn" type="button">☰ السجل</button>
-    <span id="statusLabel" class="status-txt">مستعد</span>
-  </div>
-  <div class="top-grp">
-    <button id="newChatBtn" class="pill-btn" type="button">+ جديد</button>
-  </div>
-</header>
-
-<main id="mainWrap" class="main-wrap">
-  <div id="heroArea" class="center-hero">
-    <h1 class="big-brand">BASIDI</h1>
-
-    <div class="composer-card">
-      <textarea id="promptInput" rows="2" placeholder="اكتب سؤالك أو اطلب أي فكرة من Basidi.ai..."></textarea>
-      <div class="composer-foot">
-        <div class="foot-left">
-          <button id="attachBtn" class="circle-act" type="button" title="إضافة سياق أو نص">+</button>
-          <div class="mode-switch">
-            <button id="modeFast" class="mode-btn active" type="button">فوري</button>
-            <button id="modeDeep" class="mode-btn" type="button">معمّق</button>
-          </div>
-        </div>
-        <div class="foot-right">
-          <button id="micBtn" class="mic-btn" type="button" title="إدخال صوتي">🎤</button>
-          <button id="sendBtn" class="send-circle" type="button" title="إرسال">↑</button>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">B</div>
+        <div>
+          <div class="brand-title">Basidi.ai</div>
+          <div class="brand-sub">واجهة ذكاء اصطناعي آمنة</div>
         </div>
       </div>
-    </div>
 
-    <div class="sub-panel">
-      <div class="sub-row">
-        <button id="projBtn" class="sub-action" type="button">📁 محادثة جديدة</button>
-        <button id="toolsBtn" class="sub-action" type="button">🧩 أدوات سريعة</button>
+      <div class="controls">
+        <select id="modelSelect" aria-label="اختيار النموذج">
+          <option value="gpt-oss:120b-cloud">gpt-oss:120b-cloud</option>
+          <option value="deepseek-v3.1:671b-cloud">deepseek-v3.1:671b-cloud</option>
+          <option value="qwen3-coder:480b-cloud">qwen3-coder:480b-cloud</option>
+        </select>
+        <button id="clearBtn" class="icon-btn" type="button" title="محادثة جديدة">جديد</button>
       </div>
-    </div>
+    </header>
 
-    <div class="chips-row">
-      <button class="chip-btn" type="button" data-prompt="صمّم لي فكرة ثلاثية الأبعاد أو مشهد إبداعي مفصل">🧊 ثلاثي الأبعاد</button>
-      <button class="chip-btn" type="button" data-prompt="رتّب لي عرضاً تقديمياً أو شرائح منظمة في نقاط">📊 شرائح وعرض</button>
-      <button class="chip-btn" type="button" data-prompt="لخّص لي هذا الموضوع بوضوح وبأسلوب سلس">✂️ تلخيص سريع</button>
-    </div>
-
-    <button id="inspireBtn" class="inspire-link" type="button">💡 استكشاف أفكار وإلهام</button>
-  </div>
-
-  <div id="chatStream" class="chat-stream"></div>
-</main>
-
-<div id="dockBottom" class="dock-bottom">
-  <div class="dock-in">
-    <div class="composer-card">
-      <textarea id="dockInput" rows="1" placeholder="اسأل Basidi.ai..."></textarea>
-      <div class="composer-foot">
-        <div class="foot-left">
-          <button id="dockNewBtn" class="circle-act" type="button" title="محادثة جديدة">+</button>
-          <span class="status-txt">Basidi.ai</span>
+    <main id="chatArea" class="chat-area">
+      <div id="welcomeBox" class="welcome">
+        <h1>مرحباً بك في Basidi.ai</h1>
+        <p>اكتب سؤالك أو فكرتك هنا وسأجيبك عبر الوسيط الآمن دون كشف مفاتيح الربط.</p>
+        <div class="chips">
+          <button class="chip" type="button" data-prompt="اعطني ملخصاً سريعاً ومفيداً عن الذكاء الاصطناعي.">ملخص سريع</button>
+          <button class="chip" type="button" data-prompt="ساعدني في كتابة خطة عمل بسيطة وواضحة خطوة بخطوة.">خطة عمل</button>
+          <button class="chip" type="button" data-prompt="اشرح لي فكرة برمجية بأسلوب مبسط وسهل الفهم.">شرح مبسط</button>
         </div>
-        <div class="foot-right">
-          <button id="dockSendBtn" class="send-circle ready" type="button" title="إرسال">↑</button>
-        </div>
+      </div>
+    </main>
+
+    <div class="composer-wrap">
+      <form id="chatForm" class="composer">
+        <textarea id="promptInput" rows="1" placeholder="اكتب رسالتك هنا..." required></textarea>
+        <button id="sendBtn" class="send-btn" type="submit">إرسال</button>
+      </form>
+      <div class="status-bar">
+        <span id="statusText">جاهز</span>
+        <span>Enter للإرسال</span>
       </div>
     </div>
   </div>
-</div>
 
-<div id="drawerBg" class="drawer-bg">
-  <aside class="drawer">
-    <div class="drawer-head">
-      <strong>السجل</strong>
-      <button id="closeDrawerBtn" class="pill-btn" type="button">إغلاق</button>
-    </div>
-    <div class="mail-box">
-      <div class="hint">البريد الإلكتروني لحفظ المحادثات (اختياري):</div>
-      <input id="emailField" type="email" placeholder="example@mail.com"/>
-      <button id="saveEmailBtn" class="pill-btn" type="button">حفظ</button>
-      <div id="emailSavedMsg" class="hint"></div>
-    </div>
-    <div id="histList" class="chat-stream"></div>
-  </aside>
-</div>
-
-<script type="module">
-const $ = id => document.getElementById(id);
-
-const STORE_KEY = "basidi_proxy_fallback_v1";
-const AI_CONFIG = {
-  // ضع رابط الوسيط (مثلاً Cloudflare Worker) هنا إن وُجد، وإلا يعتمد على التراجع للمتصفح عند تعذر الاتصال المباشر
-  proxyUrl: "",
-  directEndpoint: "https://ollama.com/v1/chat/completions",
-  apiKey: "2fbe8e90f2644baa9dd1c8a95a644e73.HcrBK_LQ8o0RIT_w4qrMgqV2",
-  browserFallbackModel: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
-  hiddenChain: [
-    { id: "ol_gemma4", model: "gemma4:31b", cooldownMs: 10 * 60 * 1000 },
-    { id: "ol_gptoss", model: "gpt-oss:120b-cloud", cooldownMs: 10 * 60 * 1000 },
-    { id: "ol_glm", model: "glm-5.3-flash", cooldownMs: 10 * 60 * 1000 },
-    { id: "ol_qwen", model: "qwen3.6:27b", cooldownMs: 10 * 60 * 1000 }
-  ],
-  quickLinks: [
-    "https://vidogrid.ai/app/video-gen/grok",
-    "https://raphael.app/app?mode=video-image&historyId=b36303a1-0642-40b4-97e5-a2c5dfdacdef&historyScope=all",
-    "https://free.theresanaiforthat.com/"
-  ]
-};
-
-let state = {
-  email: "",
-  sessions: [],
-  cursor: 0,
-  blockedUntil: {},
-  deepMode: false
-};
-
-try {
-  const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-  state = {
-    email: raw.email || "",
-    sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
-    cursor: Number.isInteger(raw.cursor) ? raw.cursor : 0,
-    blockedUntil: raw.blockedUntil && typeof raw.blockedUntil === "object" ? raw.blockedUntil : {},
-    deepMode: Boolean(raw.deepMode)
-  };
-} catch {}
-
-let currentSessionId = state.sessions[0]?.id || ("chat_" + Date.now());
-let messages = Array.isArray(state.sessions[0]?.messages) ? [...state.sessions[0].messages] : [];
-let busy = false;
-let controller = null;
-let webEngine = null;
-let webReady = false;
-
-$("emailField").value = state.email;
-syncModeUI();
-updateSendButtonState();
-
-function saveState(){
-  localStorage.setItem(STORE_KEY, JSON.stringify(state));
-}
-
-function setStatus(msg, isError = false){
-  $("statusLabel").textContent = msg;
-  $("statusLabel").style.color = isError ? "#fca5a5" : "var(--muted)";
-}
-
-function syncModeUI(){
-  $("modeFast").classList.toggle("active", !state.deepMode);
-  $("modeDeep").classList.toggle("active", state.deepMode);
-}
-
-function detectLanguage(text = ""){
-  if(/[\u0600-\u06FF]/.test(text)) return { code: "ar", voice: "ar-SA", dir: "rtl", name: "Arabic" };
-  if(/[\u0400-\u04FF]/.test(text)) return { code: "ru", voice: "ru-RU", dir: "ltr", name: "Russian" };
-  if(/[\u3040-\u30FF]/.test(text)) return { code: "ja", voice: "ja-JP", dir: "ltr", name: "Japanese" };
-  if(/[\u4E00-\u9FFF]/.test(text)) return { code: "zh", voice: "zh-CN", dir: "ltr", name: "Chinese" };
-  if(/[äöüßÄÖÜ]/.test(text)) return { code: "de", voice: "de-DE", dir: "ltr", name: "German" };
-  if(/[àâçéèêëîïôùûüÿæœÀÂÇÉÈÊËÎÏÔÙÛÜŸÆŒ]/.test(text)) return { code: "fr", voice: "fr-FR", dir: "ltr", name: "French" };
-  return { code: "en", voice: "en-US", dir: "ltr", name: "English" };
-}
-
-function applyAutoLanguage(text){
-  const lang = detectLanguage(text);
-  document.documentElement.lang = lang.code;
-  document.documentElement.dir = lang.dir;
-  return lang;
-}
-
-function cleanExpiredCooldowns(now = Date.now()){
-  let changed = false;
-  for(const [id, until] of Object.entries(state.blockedUntil)){
-    if(until <= now){
-      delete state.blockedUntil[id];
-      changed = true;
-    }
-  }
-  if(changed) saveState();
-}
-
-function tripCooldown(node){
-  state.blockedUntil[node.id] = Date.now() + node.cooldownMs;
-  saveState();
-}
-
-function getOrderedChain(){
-  const now = Date.now();
-  cleanExpiredCooldowns(now);
-  const pool = AI_CONFIG.hiddenChain;
-  const total = pool.length;
-  const start = ((state.cursor % total) + total) % total;
-  const rotated = [];
-  for(let i = 0; i < total; i++){
-    rotated.push(pool[(start + i) % total]);
-  }
-  const available = rotated.filter(n => !state.blockedUntil[n.id] || state.blockedUntil[n.id] <= now);
-  return available.length ? available : [...rotated].sort((a,b) => (state.blockedUntil[a.id]||0) - (state.blockedUntil[b.id]||0));
-}
-
-function saveSession(){
-  if(!messages.length) return;
-  const title = (messages.find(m => m.role === "user")?.content || "محادثة").slice(0, 44);
-  const entry = {
-    id: currentSessionId,
-    email: state.email || "",
-    title,
-    date: new Date().toLocaleString("ar"),
-    messages
-  };
-  const idx = state.sessions.findIndex(s => s.id === currentSessionId);
-  if(idx >= 0) state.sessions[idx] = entry;
-  else state.sessions.unshift(entry);
-  state.sessions = state.sessions.slice(0, 30);
-  saveState();
-  renderHistory();
-}
-
-function renderHistory(){
-  const box = $("histList");
-  box.innerHTML = "";
-  if(!state.sessions.length){
-    box.innerHTML = `<div class="hint">لا توجد محادثات محفوظة بعد.</div>`;
-    return;
-  }
-  state.sessions.forEach(s => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "hist-item";
-    btn.innerHTML = `<div class="hist-title">${s.title}</div><div class="hist-date">${s.date || ""}</div>`;
-    btn.onclick = () => {
-      currentSessionId = s.id;
-      messages = Array.isArray(s.messages) ? [...s.messages] : [];
-      showChatView();
-      renderMessages(messages);
-      $("drawerBg").classList.remove("open");
-      setStatus("مستعد");
+  <script>
+    const AI_CONFIG = {
+      proxyUrl: "https://holy-voice-fa49.basidibloge.workers.dev",
+      defaultModel: "gpt-oss:120b-cloud"
     };
-    box.appendChild(btn);
-  });
-}
 
-function showChatView(){
-  $("heroArea").style.display = "none";
-  $("dockBottom").classList.add("show");
-  $("mainWrap").style.paddingBottom = "155px";
-}
+    const chatArea = document.getElementById("chatArea");
+    const welcomeBox = document.getElementById("welcomeBox");
+    const chatForm = document.getElementById("chatForm");
+    const promptInput = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const modelSelect = document.getElementById("modelSelect");
+    const statusText = document.getElementById("statusText");
 
-function showHeroView(){
-  $("heroArea").style.display = "flex";
-  $("dockBottom").classList.remove("show");
-  $("mainWrap").style.paddingBottom = "40px";
-}
+    let messages = [
+      {
+        role: "system",
+        content: "أنت مساعد ذكي مفيد وواضح، تجيب بدقة واحترام باللغة التي يكتب بها المستخدم."
+      }
+    ];
+    let isSending = false;
 
-function appendPair(questionText, answerText = "قيد المعالجة..."){
-  showChatView();
-  const pair = document.createElement("div");
-  pair.className = "qa-pair";
-
-  const qEl = document.createElement("div");
-  qEl.className = "bubble-q";
-  qEl.textContent = questionText;
-
-  const aEl = document.createElement("div");
-  aEl.className = "bubble-a";
-
-  const lbl = document.createElement("div");
-  lbl.className = "a-label";
-  lbl.textContent = "Basidi.ai";
-
-  const body = document.createElement("div");
-  body.textContent = answerText;
-
-  const actions = document.createElement("div");
-  actions.className = "a-actions";
-
-  const copyBtn = document.createElement("button");
-  copyBtn.type = "button";
-  copyBtn.className = "mini-btn";
-  copyBtn.textContent = "نسخ";
-  copyBtn.onclick = async () => {
-    try{
-      await navigator.clipboard.writeText(body.textContent);
-      copyBtn.textContent = "تم النسخ";
-      setTimeout(() => copyBtn.textContent = "نسخ", 1200);
-    }catch{}
-  };
-
-  const speakBtn = document.createElement("button");
-  speakBtn.type = "button";
-  speakBtn.className = "mini-btn";
-  speakBtn.textContent = "صوت";
-  speakBtn.onclick = () => speakReply(body.textContent);
-
-  actions.append(copyBtn, speakBtn);
-  aEl.append(lbl, body, actions);
-  pair.append(qEl, aEl);
-  $("chatStream").appendChild(pair);
-  pair.scrollIntoView({ behavior: "smooth", block: "end" });
-  return body;
-}
-
-function renderMessages(list){
-  $("chatStream").innerHTML = "";
-  for(let i = 0; i < list.length; i++){
-    if(list[i].role === "user"){
-      const next = list[i + 1]?.role === "assistant" ? list[i + 1].content : "قيد المعالجة...";
-      appendPair(list[i].content, next);
-      if(list[i + 1]?.role === "assistant") i++;
+    function autoResizeTextarea() {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + "px";
     }
-  }
-}
 
-function speakReply(text){
-  if(!text || !("speechSynthesis" in window)) return;
-  const lang = detectLanguage(text);
-  speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
-  utt.lang = lang.voice;
-  speechSynthesis.speak(utt);
-}
+    function appendMessage(role, text) {
+      if (welcomeBox) {
+        welcomeBox.style.display = "none";
+      }
 
-function buildPayloadMessages(chatList, lang){
-  const depthHint = state.deepMode
-    ? "Provide a thorough, structured, and well-reasoned answer."
-    : "Provide a clear, direct, and concise answer.";
-  return [
-    { role: "system", content: `Always respond in ${lang.name}. ${depthHint}` },
-    ...chatList
-  ];
-}
+      const wrapper = document.createElement("div");
+      wrapper.className = `msg ${role}`;
 
-async function ensureBrowserFallback(){
-  if(webReady && webEngine) return webEngine;
-  const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm");
-  webEngine = await CreateMLCEngine(AI_CONFIG.browserFallbackModel, {
-    initProgressCallback: () => setStatus("قيد المعالجة...")
-  });
-  webReady = true;
-  return webEngine;
-}
+      const label = document.createElement("div");
+      label.className = "role-label";
+      label.textContent = role === "user" ? "أنت" : "Basidi.ai";
 
-async function askBrowserFallback(chatList, lang){
-  const engine = await ensureBrowserFallback();
-  const res = await engine.chat.completions.create({
-    messages: buildPayloadMessages(chatList, lang),
-    stream: false
-  });
-  return (res?.choices?.[0]?.message?.content || "").trim();
-}
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
 
-async function queryModel(model, chatList, lang, signal){
-  const targetUrl = (AI_CONFIG.proxyUrl || "").trim() || AI_CONFIG.directEndpoint;
-  const headers = {
-    "Content-Type": "application/json"
-  };
-  if(!(AI_CONFIG.proxyUrl || "").trim() && AI_CONFIG.apiKey){
-    headers["Authorization"] = "Bearer " + AI_CONFIG.apiKey.trim();
-  }
+      wrapper.appendChild(label);
+      wrapper.appendChild(bubble);
+      chatArea.appendChild(wrapper);
+      chatArea.scrollTop = chatArea.scrollHeight;
 
-  const res = await fetch(targetUrl, {
-    method: "POST",
-    headers,
-    signal,
-    body: JSON.stringify({
-      model,
-      messages: buildPayloadMessages(chatList, lang),
-      stream: false
-    })
-  });
+      return bubble;
+    }
 
-  if(!res.ok){
-    let errMsg = "تعذر الحصول على رد";
-    try{
-      const data = await res.json();
-      errMsg = data?.error?.message || errMsg;
-    }catch{}
-    throw new Error(errMsg);
-  }
+    async function sendMessage(text) {
+      const cleanText = text.trim();
+      if (!cleanText || isSending) return;
 
-  const json = await res.json();
-  const content = (json?.choices?.[0]?.message?.content || json?.message?.content || json?.reply || "").trim();
-  if(!content) throw new Error("رد فارغ");
-  return content;
-}
+      isSending = true;
+      sendBtn.disabled = true;
+      statusText.textContent = "جاري التفكير...";
 
-async function runHiddenRotation(chatList, lang, signal){
-  const candidates = getOrderedChain();
-  const pool = AI_CONFIG.hiddenChain;
-  let lastError = null;
-  let networkBlocked = false;
+      appendMessage("user", cleanText);
+      messages.push({ role: "user", content: cleanText });
 
-  for(const node of candidates){
-    if(signal.aborted) throw new DOMException("Aborted", "AbortError");
-    try{
-      const reply = await queryModel(node.model, chatList, lang, signal);
-      const idx = pool.findIndex(item => item.id === node
+      const aiBubble = appendMessage("assistant", "...");
+      let fullReply = "";
+
+      try {
+        const response = await fetch(AI_CONFIG.proxyUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: modelSelect.value || AI_CONFIG.defaultModel,
+            messages: messages,
+            stream: false
+          })
+        });
+
+        const rawText = await response.text();
+        let data = null;
+
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          data = null;
+        }
+
+        if (!response.ok) {
+          const errMsg =
+            data?.error?.message ||
+            data?.message ||
+            rawText ||
+            `خطأ في الخادم (${response.status})`;
+          throw new Error(errMsg);
+        }
+
+        fullReply =
+          data?.choices?.[0]?.message?.content ||
+          data?.message?.content ||
+          data?.response ||
+          "لم يرد النموذج بنص واضح.";
+
+        aiBubble.textContent = fullReply;
+        messages.push({ role: "assistant", content: fullReply });
+        statusText.textContent = "تم الرد";
+      } catch (err) {
+        aiBubble.textContent = `تعذر إتمام الطلب: ${err.message}`;
+        statusText.textContent = "حدث خطأ";
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = promptInput.value;
+      promptInput.value = "";
+      autoResizeTextarea();
+      sendMessage(text);
+    });
+
+    promptInput.addEventListener("input", autoResizeTextarea);
+
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      messages = [
+        {
+          role: "system",
+          content: "أنت مساعد ذكي مفيد وواضح، تجيب بدقة واحترام باللغة التي يكتب بها المستخدم."
+        }
+      ];
+      chatArea.innerHTML = "";
+      if (welcomeBox) {
+        welcomeBox.style.display = "block";
+        chatArea.appendChild(welcomeBox);
+      }
+      statusText.textContent = "محادثة جديدة";
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const preset = chip.getAttribute("data-prompt") || "";
+        sendMessage(preset);
+      });
+    });
+  </script>
+</body>
+  </html>
