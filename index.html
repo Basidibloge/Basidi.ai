@@ -9,11 +9,11 @@
     --bg:#131314;
     --panel:#1d1d20;
     --panel-2:#26262a;
-    --border:rgba(255,255,255,.07);
+    --border:rgba(255,255,255,.08);
     --text:#eceef2;
-    --muted:#8e9099;
+    --muted:#9aa0a6;
     --accent:#4f7cff;
-    --accent-soft:rgba(79,124,255,.14);
+    --accent-soft:rgba(79,124,255,.16);
     --danger:#ef4444;
   }
   *{box-sizing:border-box}
@@ -25,871 +25,286 @@
     border:1px solid var(--border);border-radius:999px;font-size:13px;
   }
   input{padding:10px 14px;min-width:0}
-  button{padding:7px 14px;font-weight:600;cursor:pointer;transition:.15s}
+  button{padding:8px 14px;font-weight:600;cursor:pointer}
   button:hover{background:var(--panel-2)}
   button:disabled{opacity:.5;cursor:default}
   .send-btn{background:var(--accent)!important;color:#fff;border:none}
   .stop-btn{background:var(--danger)!important;color:#fff;border:none}
   .icon-btn{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%}
 
-  .kimi-header{position:sticky;top:0;z-index:20;background:rgba(19,19,20,.92);backdrop-filter:blur(12px);padding:10px 14px}
-  .kimi-bar{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .top-left,.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .top-hdr{position:sticky;top:0;z-index:20;background:rgba(19,19,20,.95);padding:10px 14px;border-bottom:1px solid var(--border)}
+  .top-bar{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .left-grp,.right-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
-  .logo-sq{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6d8dff,#4f7cff);display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
-  .status-chip{font-size:11.5px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--border);color:var(--muted)}
-  .settings-drawer{max-width:820px;margin:10px auto 0;background:var(--panel);border-radius:18px;padding:12px;display:none;flex-direction:column;gap:8px}
-  .settings-drawer.open{display:flex}
-  .settings-grid{display:flex;gap:8px;flex-wrap:wrap}
-  .settings-grid input{flex:1}
-  .settings-grid select{flex:1;padding:10px 14px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);font-size:13px}
-  .drawer-title{font-size:13px;font-weight:700;color:#93c5fd;padding:0 4px}
-  .cfg-msg{font-size:12px;padding:0 4px;min-height:16px;color:var(--muted)}
-  .settings-grid button{flex:0 0 auto;white-space:nowrap;padding:10px 18px}
-  .cfg-msg.ok{color:#86efac}
-  .cfg-msg.err{color:#fca5a5}
+  .logo{width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:800;color:#fff}
+  .chip{font-size:11.5px;padding:5px 10px;border-radius:999px;background:var(--panel);color:var(--muted)}
 
-  .perf-bar{
-    max-width:820px;width:100%;margin:0 auto;padding:6px 14px;
-    font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;
-    border-bottom:1px solid var(--border);white-space:nowrap;overflow-x:auto;
-    scrollbar-width:none;
-  }
-  .perf-bar::-webkit-scrollbar{display:none}
-  .perf-bar b{color:#93c5fd;font-weight:600}
+  .drawer{max-width:820px;margin:10px auto 0;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:12px;display:none;flex-direction:column;gap:8px}
+  .drawer.open{display:flex}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row input,.row select{flex:1}
+  .msg{font-size:12px;color:var(--muted);min-height:16px}
+  .msg.ok{color:#86efac}
+  .msg.err{color:#fca5a5}
 
-  .gate-wrap{position:fixed;inset:0;z-index:50;background:rgba(10,10,11,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
-  .gate-wrap.show{display:flex}
-  .gate-card{width:min(420px,100%);background:var(--panel);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px}
-  .gate-q{font-size:14.5px;font-weight:700;line-height:1.7}
-  .gate-card input{border-radius:14px;width:100%}
-  .gate-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .gate-err{font-size:12px;color:#fca5a5;min-height:16px}
+  .stream{flex:1;width:100%;max-width:760px;margin:0 auto;padding:18px 14px 190px;display:flex;flex-direction:column;gap:12px}
+  .hero{text-align:center;margin:40px auto 10px}
+  .hero h1{margin:0 0 6px;font-size:34px}
+  .hero p{margin:0;color:var(--muted);font-size:14px}
 
-  .canvas-stream{flex:1;width:100%;max-width:760px;margin:0 auto;padding:20px 16px 230px;display:flex;flex-direction:column;gap:14px}
-  .hero{min-height:calc(100vh - 380px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
-  .hero h1{margin:0;font-size:44px;font-weight:800;letter-spacing:1px}
-  .hero p{margin:0;color:var(--muted);font-size:15px}
-  .prompt-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
-  .p-card{padding:9px 16px;font-size:13px;font-weight:500}
+  .turn{padding:12px 14px;border-radius:16px;line-height:1.7;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+  .turn.me{align-self:flex-start;max-width:86%;background:var(--accent-soft)}
+  .turn.bot{align-self:stretch;background:var(--panel)}
+  .lbl{font-size:12px;font-weight:700;color:#93c5fd;margin-bottom:4px}
 
-  .turn{padding:13px 16px;border-radius:18px;line-height:1.75;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
-  .turn.me{align-self:flex-start;max-width:86%;background:var(--accent-soft);border:1px solid rgba(79,124,255,.25)}
-  .turn.bot{align-self:stretch;padding-inline:4px}
-  .bot-label{font-size:12px;font-weight:700;color:#93c5fd;margin-bottom:6px}
-  .att-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .att-badge{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border)}
-  .media-frame{margin-top:10px;padding:10px;border-radius:16px;background:var(--panel)}
-  .media-frame img,.media-frame video{max-width:100%;border-radius:12px;display:block;margin-top:6px}
-  .turn-tools{display:flex;gap:8px;margin-top:10px}
-  .tiny-btn{padding:4px 11px;font-size:12px;color:var(--muted)}
-  .dl-link{display:inline-block;margin-top:8px;color:#60a5fa;font-size:13px}
-
-  .side-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none;justify-content:flex-start}
-  .side-backdrop.show{display:flex}
-  .side-panel{width:min(350px,90vw);height:100%;background:var(--panel);padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
-  .side-top{display:flex;justify-content:space-between;align-items:center}
-  .account-box{background:var(--panel-2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
-  .account-box input{border-radius:12px;width:100%}
-  .session-list{display:flex;flex-direction:column;gap:8px}
-  .session-item{background:var(--panel-2);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
-  .session-item.active{border:1px solid rgba(79,124,255,.5)}
-  button.session-title{background:none;border:none;padding:0;font-size:13.5px;font-weight:700;text-align:right;border-radius:0;cursor:pointer}
-  button.session-title:hover{background:none}
-  .session-sub{font-size:11.5px;color:var(--muted)}
-  .session-btns{display:flex;justify-content:flex-end;gap:6px}
-
-  .bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:15;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:10px 14px 14px}
-  .bottom-wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-  .picked-row{display:flex;gap:6px;flex-wrap:wrap}
-  .picked-tag{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:999px;padding:4px 10px;font-size:12px}
-  .picked-tag button{padding:0 4px;background:transparent;border:none;color:#fca5a5}
-  .composer{background:var(--panel);border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:12px 14px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
-  #msgBox{width:100%;border:none;background:transparent;padding:6px 4px;min-height:36px;max-height:140px;resize:none;font-size:15px;border-radius:0}
+  .bottom{position:fixed;bottom:0;left:0;right:0;z-index:15;background:var(--bg);border-top:1px solid var(--border);padding:10px 14px 12px}
+  .bottom-in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+  .box{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  #msgBox{width:100%;border:none;background:transparent;padding:4px;min-height:36px;max-height:120px;resize:none;font-size:15px;border-radius:0}
   #msgBox:focus,input:focus,select:focus{outline:none}
-  .composer-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .plus-action{width:36px;height:36px;border-radius:50%;padding:0;font-size:20px}
-  .mode-pill{font-size:12px;color:var(--muted);padding:5px 12px;border-radius:999px;background:var(--panel-2)}
-  #goBtn{padding:8px 18px}
-  .chip-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-  .chip-row::-webkit-scrollbar{display:none}
-  .tool-box{flex-shrink:0;padding:8px 14px;font-size:12.5px;font-weight:600;white-space:nowrap}
-
-  @media (max-width:480px){
-    .hero h1{font-size:36px}
-    .canvas-stream{padding-bottom:250px}
-  }
+  .act-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tools{display:flex;gap:8px;overflow-x:auto}
+  .tool-btn{flex-shrink:0;padding:7px 12px;font-size:12px}
 </style>
 </head>
 <body>
 
-  <div id="gateWrap" class="gate-wrap">
-    <div class="gate-card">
-      <div class="gate-q">إذا أردت تسجيل محادثاتك والرجوع إليها أدخل بريدك الإلكتروني</div>
-      <input id="gateMail" type="email" placeholder="البريد الإلكتروني"/>
-      <div class="gate-row">
-        <button id="yesChoice" class="send-btn" type="button">نعم</button>
-        <button id="noChoice" type="button">لا</button>
-      </div>
-      <div id="gateErr" class="gate-err"></div>
+<header class="top-hdr">
+  <div class="top-bar">
+    <div class="left-grp">
+      <div class="brand"><div class="logo">B</div><span>Basidi.ai</span></div>
+      <span id="statusTag" class="chip">مستعد</span>
+    </div>
+    <div class="right-grp">
+      <button id="newBtn" class="icon-btn" type="button" title="محادثة جديدة">+</button>
+      <button id="localBtn" type="button">تشغيل داخل المتصفح</button>
+      <button id="cfgBtn" type="button">الإعدادات</button>
     </div>
   </div>
 
-  <header class="kimi-header">
-    <div class="kimi-bar">
-      <div class="top-left">
-        <button id="historyBtn" class="icon-btn" type="button" title="سجل المحادثات">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-        </button>
-        <div class="brand"><div class="logo-sq">B</div><span>Basidi.ai</span></div>
-      </div>
-      <div class="top-actions">
-        <button id="newChatBtn" class="icon-btn" type="button" title="محادثة جديدة">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        </button>
-        <button id="localModeBtn" type="button">تشغيل داخل المتصفح</button>
-        <button id="toggleSettingsBtn" type="button">الإعدادات</button>
-        <span id="statusTag" class="status-chip">مستعد</span>
-      </div>
+  <div id="drawer" class="drawer">
+    <div class="row">
+      <input id="urlInput" type="url" placeholder="رابط API (مثال: https://openrouter.ai/api/v1/chat/completions)"/>
+      <input id="modelInput" type="text" placeholder="اسم النموذج (مثال: openrouter/free)"/>
     </div>
-    <div id="settingsDrawer" class="settings-drawer">
-      <div class="drawer-title">ربط مزوّد الذكاء الاصطناعي</div>
-      <div class="settings-grid">
-        <select id="providerSel">
-          <option value="openai-compatible">OpenAI / OpenRouter / متوافق</option>
-          <option value="custom">نقطة نهاية مخصصة (Endpoint)</option>
-        </select>
-        <input id="modelField" type="text" placeholder="اسم النموذج (مثال: gpt-4o-mini أو gemma-2-2b-it-q4f16_1-MLC)"/>
-      </div>
-      <div class="settings-grid">
-        <input id="keyField" type="password" placeholder="مفتاح API (اختياري حسب المزوّد)" autocomplete="off"/>
-        <button id="saveCfgBtn" class="send-btn" type="button">حفظ</button>
-        <button id="testCfgBtn" type="button">اختبار</button>
-      </div>
-      <div class="settings-grid">
-        <input id="baseField" type="url" placeholder="رابط الـ API الكامل (مثال: https://openrouter.ai/api/v1/chat/completions)"/>
-      </div>
-      <div id="cfgMsg" class="cfg-msg"></div>
-      <div class="settings-grid">
-        <button id="clearChatBtn" type="button">مسح المحادثة الحالية</button>
-      </div>
+    <div class="row">
+      <input id="keyInput" type="password" placeholder="مفتاح API" autocomplete="off"/>
+      <button id="saveBtn" class="send-btn" type="button">حفظ</button>
+      <button id="clearBtn" type="button">مسح</button>
     </div>
-  </header>
-
-  <div id="perfLine" class="perf-bar">الزمن: — | أول توكن: — | السرعة: — | التوكنات: — | الطول: — حرف</div>
-
-  <main id="canvasStream" class="canvas-stream"></main>
-
-  <div id="sideBackdrop" class="side-backdrop">
-    <aside class="side-panel">
-      <div class="side-top">
-        <strong>سجل المحادثات والتخزين السحابي</strong>
-        <button id="sideCloseBtn" type="button">إغلاق</button>
-      </div>
-      <div id="cloudBox" class="account-box" style="display:none">
-        <div id="cloudMailText" class="session-sub"></div>
-        <input id="cloudUrlField" type="url" placeholder="رابط موقع التخزين السحابي"/>
-        <div class="gate-row">
-          <button id="cloudSaveBtn" class="send-btn" type="button">تسجيل في السحابة</button>
-          <button id="cloudPullBtn" type="button">استرجاع المحادثات</button>
-        </div>
-        <button id="switchMailBtn" type="button">تغيير البريد أو الخروج</button>
-      </div>
-      <div id="sessionList" class="session-list"></div>
-    </aside>
+    <div id="cfgMsg" class="msg"></div>
   </div>
+</header>
 
-  <footer class="bottom-bar">
-    <div class="bottom-wrap">
-      <div id="pickedRow" class="picked-row"></div>
-      <div class="composer">
-        <textarea id="msgBox" rows="1" placeholder="اسأل Basidi.ai..."></textarea>
-        <div class="composer-actions">
-          <input id="fileBox" type="file" multiple style="display:none"/>
-          <button id="plusPickBtn" class="plus-action" type="button" title="إرفاق ملف">+</button>
-          <span class="mode-pill">Basidi.ai</span>
-          <button id="goBtn" class="send-btn" type="button">إرسال</button>
-        </div>
-      </div>
-      <div class="chip-row">
-        <button id="boxVoice" class="tool-box" type="button">تحويل الكتابة لصوت</button>
-        <button id="boxImage" class="tool-box" type="button">تحويل النص لصورة</button>
-        <button id="boxVideo" class="tool-box" type="button">تحويل النص لفيديو</button>
+<main id="stream" class="stream">
+  <div id="hero" class="hero">
+    <h1>Basidi.ai</h1>
+    <p>أدخل رابط API في الإعدادات أو اضغط «تشغيل داخل المتصفح»</p>
+  </div>
+</main>
+
+<footer class="bottom">
+  <div class="bottom-in">
+    <div class="box">
+      <textarea id="msgBox" rows="1" placeholder="اكتب رسالتك هنا..."></textarea>
+      <div class="act-row">
+        <span class="chip">Basidi.ai</span>
+        <button id="sendBtn" class="send-btn" type="button">إرسال</button>
       </div>
     </div>
-  </footer>
+    <div class="tools">
+      <button id="voiceBtn" class="tool-btn" type="button">قراءة آخر رد بصوت</button>
+    </div>
+  </div>
+</footer>
 
 <script type="module">
 const $ = id => document.getElementById(id);
-const CARDS = [
-  "رتّب لي هذه الفكرة في نقاط واضحة",
-  "اشرح لي الموضوع ببساطة ووضوح",
-  "لخّص لي النص التالي في جمل قصيرة",
-  "اقترح خطوات عملية للبدء"
-];
+const CFG_KEY = "basidi_simple_cfg_v1";
 
-const STORAGE_KEYS = {
-  saveMode: "basidi_save_mode",
-  email: "basidi_email",
-  cloudUrl: "basidi_cloud_url",
-  thread: "basidi_thread",
-  vault: "basidi_vault",
-  cfg: "basidi_api_cfg"
-};
+let cfg = {};
+try { cfg = JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); } catch {}
 
-function loadSavedCfg(){
-  try{
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.cfg) || "{}");
-  }catch{
-    return {};
-  }
-}
-
-let apiCfg = loadSavedCfg();
-let saveModeAnswered = localStorage.getItem(STORAGE_KEYS.saveMode) !== null;
-let saveEnabled = localStorage.getItem(STORAGE_KEYS.saveMode) === "yes";
-let userEmail = localStorage.getItem(STORAGE_KEYS.email) || "";
-let thread = saveEnabled ? JSON.parse(localStorage.getItem(STORAGE_KEYS.thread) || "[]") : [];
-let vault = saveEnabled ? JSON.parse(localStorage.getItem(STORAGE_KEYS.vault) || "[]") : [];
-let activeSessionId = null;
-let filesQueue = [];
-let generating = false;
-let abortCtrl = null;
+let messages = [];
+let busy = false;
+let ctrl = null;
 let webEngine = null;
-let browserRunActive = false;
+let localReady = false;
 
-$("gateMail").value = userEmail;
-$("cloudUrlField").value = localStorage.getItem(STORAGE_KEYS.cloudUrl) || "";
+$("urlInput").value = cfg.url || "";
+$("modelInput").value = cfg.model || "";
+$("keyInput").value = cfg.key || "";
 
-function newId(){
-  return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+function setStatus(text, isErr = false){
+  const el = $("statusTag");
+  el.textContent = text;
+  el.style.color = isErr ? "#fca5a5" : "var(--muted)";
 }
 
-function setStatus(txt, err = false){
-  const s = $("statusTag");
-  s.textContent = txt;
-  s.style.color = err ? "#fca5a5" : "var(--muted)";
-}
-
-function setPerf(s){
-  const fmt = (v, d = 2) => (v === null || v === undefined || Number.isNaN(v)) ? "—" : v.toFixed(d);
-  $("perfLine").innerHTML =
-    `الزمن: <b>${fmt(s.total, 1)} ث</b> | أول توكن: <b>${fmt(s.ttft)} ث</b> | ` +
-    `السرعة: <b>${fmt(s.tps, 1)} توكن/ث</b> | التوكنات: <b>${s.tokens ?? "—"}</b> (تقريبي) | ` +
-    `الطول: <b>${s.chars ?? "—"}</b> حرف`;
-}
-
-function resetPerf(){
-  $("perfLine").innerHTML = "الزمن: — | أول توكن: — | السرعة: — | التوكنات: — | الطول: — حرف";
-}
-
-function syncCloudBox(){
-  if(saveEnabled && userEmail){
-    $("cloudBox").style.display = "flex";
-    $("cloudMailText").textContent = "البريد المسجّل: " + userEmail;
-  }else{
-    $("cloudBox").style.display = "none";
-    $("cloudMailText").textContent = "";
-  }
-}
-
-function showGate(){
-  $("gateWrap").classList.add("show");
-  $("gateErr").textContent = "";
-}
-function hideGate(){
-  $("gateWrap").classList.remove("show");
-}
-
-function persistThread(){
-  if(!saveEnabled) return;
-  localStorage.setItem(STORAGE_KEYS.thread, JSON.stringify(thread));
-}
-
-function persistVault(){
-  if(!saveEnabled) return;
-  localStorage.setItem(STORAGE_KEYS.vault, JSON.stringify(vault));
-}
-
-function archiveCurrentThread(){
-  if(!saveEnabled || !thread.length) return;
-  const first = thread.find(m => m.role === "user")?.content || "محادثة";
-  const title = first.slice(0, 60);
-  const existingIdx = vault.findIndex(v => v.id === activeSessionId || JSON.stringify(v.messages) === JSON.stringify(thread));
-  const record = {
-    id: activeSessionId || newId(),
-    email: userEmail,
-    title,
-    updated_at: new Date().toISOString(),
-    messages: JSON.parse(JSON.stringify(thread))
-  };
-  if(existingIdx >= 0){
-    vault.splice(existingIdx, 1);
-  }
-  vault.unshift(record);
-  activeSessionId = record.id;
-  persistVault();
-}
-
-function renderSessions(){
-  const list = $("sessionList");
-  list.innerHTML = "";
-  if(!saveEnabled || !userEmail){
-    list.innerHTML = `<div class="session-sub">تم اختيار الدخول دون تسجيل المحادثات.</div>`;
-    return;
-  }
-  if(!vault.length){
-    list.innerHTML = `<div class="session-sub">لا توجد محادثات محفوظة بعد.</div>`;
-    return;
-  }
-  vault.forEach((c, idx) => {
-    const box = document.createElement("div");
-    box.className = "session-item" + (c.id === activeSessionId ? " active" : "");
-
-    const t = document.createElement("button");
-    t.type = "button";
-    t.className = "session-title";
-    t.textContent = c.title || "محادثة";
-    const openItem = () => {
-      archiveCurrentThread();
-      activeSessionId = c.id;
-      thread = JSON.parse(JSON.stringify(c.messages || []));
-      persistThread();
-      filesQueue = [];
-      renderPicked();
-      renderTurns();
-      renderSessions();
-      closeSide();
-      resetPerf();
-      setStatus("تم استرجاع المحادثة");
-    };
-    t.onclick = openItem;
-
-    const sub = document.createElement("div");
-    sub.className = "session-sub";
-    sub.textContent = new Date(c.updated_at || Date.now()).toLocaleString("ar");
-
-    const btns = document.createElement("div");
-    btns.className = "session-btns";
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "tiny-btn";
-    del.textContent = "حذف";
-    del.onclick = () => {
-      vault.splice(idx, 1);
-      persistVault();
-      if(c.id === activeSessionId) newChat(false);
-      else renderSessions();
-    };
-    btns.appendChild(del);
-
-    box.append(t, sub, btns);
-    list.appendChild(box);
-  });
-}
-
-async function saveToCloud(){
-  if(!saveEnabled || !userEmail) return;
-  archiveCurrentThread();
-  const cloudUrl = $("cloudUrlField").value.trim();
-  localStorage.setItem(STORAGE_KEYS.cloudUrl, cloudUrl);
-  if(!cloudUrl){
-    setStatus("أدخل رابط موقع التخزين السحابي", true);
-    return;
-  }
-  setStatus("جاري التسجيل في السحابة...");
-  try{
-    const res = await fetch(cloudUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: userEmail,
-        thread,
-        vault
-      })
-    });
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    setStatus("تم التسجيل في السحابة");
-  }catch(e){
-    setStatus("تعذر التسجيل السحابي: " + e.message, true);
-  }
-}
-
-async function pullFromCloud(){
-  if(!saveEnabled || !userEmail) return;
-  const cloudUrl = $("cloudUrlField").value.trim();
-  localStorage.setItem(STORAGE_KEYS.cloudUrl, cloudUrl);
-  if(!cloudUrl){
-    setStatus("أدخل رابط موقع التخزين السحابي", true);
-    return;
-  }
-  setStatus("جاري استرجاع المحادثات...");
-  try{
-    const sep = cloudUrl.includes("?") ? "&" : "?";
-    const res = await fetch(`${cloudUrl}${sep}email=${encodeURIComponent(userEmail)}`);
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    const list = Array.isArray(data) ? data : (data.vault || data.sessions || data.chats || []);
-    if(Array.isArray(list) && list.length){
-      vault = list;
-      persistVault();
-      renderSessions();
-      setStatus("تم استرجاع المحادثات");
-    }else{
-      setStatus("لا توجد محادثات سابقة");
-    }
-  }catch(e){
-    setStatus("تعذر الاسترجاع: " + e.message, true);
-  }
-}
-
-function newChat(announce = true){
-  archiveCurrentThread();
-  activeSessionId = null;
-  thread = [];
-  persistThread();
-  filesQueue = [];
-  renderPicked();
-  renderTurns();
-  renderSessions();
-  resetPerf();
-  if(announce) setStatus("محادثة جديدة");
-}
-
-function clearChat(){
-  activeSessionId = null;
-  thread = [];
-  persistThread();
-  filesQueue = [];
-  renderPicked();
-  renderTurns();
-  renderSessions();
-  resetPerf();
-  setStatus("تم المسح");
-}
-
-function openSide(){
-  archiveCurrentThread();
-  syncCloudBox();
-  renderSessions();
-  $("sideBackdrop").classList.add("show");
-}
-function closeSide(){
-  $("sideBackdrop").classList.remove("show");
-}
-
-function toolsFor(getText){
-  const row = document.createElement("div");
-  row.className = "turn-tools";
-  const cp = document.createElement("button");
-  cp.type = "button";
-  cp.className = "tiny-btn";
-  cp.textContent = "نسخ";
-  cp.onclick = async () => {
-    try{
-      await navigator.clipboard.writeText(getText());
-      cp.textContent = "تم النسخ";
-      setTimeout(() => cp.textContent = "نسخ", 1200);
-    }catch{ cp.textContent = "تعذر"; }
-  };
-  const sp = document.createElement("button");
-  sp.type = "button";
-  sp.className = "tiny-btn";
-  sp.textContent = "صوت";
-  sp.onclick = () => speakNow(getText());
-  row.append(cp, sp);
-  return row;
-}
-
-function addTurn(role, text, withTools = true, files = []){
-  const turn = document.createElement("div");
-  turn.className = "turn " + (role === "user" ? "me" : "bot");
-  if(role === "assistant"){
-    const lbl = document.createElement("div");
-    lbl.className = "bot-label";
-    lbl.textContent = "Basidi.ai";
-    turn.appendChild(lbl);
-  }
-  const body = document.createElement("div");
-  body.textContent = text;
-  turn.appendChild(body);
-
-  if(files.length){
-    const row = document.createElement("div");
-    row.className = "att-list";
-    files.forEach(f => {
-      const sp = document.createElement("span");
-      sp.className = "att-badge";
-      sp.textContent = `${f.name} (${f.kb || 1} KB)`;
-      row.appendChild(sp);
-    });
-    turn.appendChild(row);
-  }
-
-  if(role === "assistant" && withTools && text && text !== "...") turn.appendChild(toolsFor(() => body.textContent));
-
-  $("canvasStream").appendChild(turn);
-  turn.scrollIntoView({ behavior: "smooth", block: "end" });
-  return { turn, body };
-}
-
-function renderHero(){
-  const hero = document.createElement("div");
-  hero.className = "hero";
-  hero.innerHTML = `<h1>Basidi.ai</h1><p>بماذا يمكنني مساعدتك اليوم؟</p>`;
-  const grid = document.createElement("div");
-  grid.className = "prompt-cards";
-  CARDS.forEach(c => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "p-card";
-    btn.textContent = c;
-    btn.onclick = () => { $("msgBox").value = c; $("msgBox").focus(); };
-    grid.appendChild(btn);
-  });
-  hero.appendChild(grid);
-  $("canvasStream").appendChild(hero);
-}
-
-function renderTurns(){
-  $("canvasStream").innerHTML = "";
-  if(!thread.length){ renderHero(); return; }
-  thread.forEach(m => addTurn(m.role, m.content, true, m.files || []));
-}
-
-function renderPicked(){
-  const row = $("pickedRow");
-  row.innerHTML = "";
-  filesQueue.forEach((f, i) => {
-    const tag = document.createElement("div");
-    tag.className = "picked-tag";
-    tag.innerHTML = `<span>${f.name} (${f.kb} KB)</span>`;
-    const rm = document.createElement("button");
-    rm.type = "button";
-    rm.textContent = "×";
-    rm.onclick = () => { filesQueue.splice(i, 1); renderPicked(); };
-    tag.appendChild(rm);
-    row.appendChild(tag);
-  });
-}
-
-function speakNow(custom){
-  const last = [...thread].reverse().find(m => m.role === "assistant")?.content || "";
-  const txt = (custom || $("msgBox").value.trim() || last).trim();
-  if(!txt) return setStatus("لا يوجد نص للصوت", true);
-  if(!("speechSynthesis" in window)) return setStatus("الصوت غير مدعوم", true);
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt);
-  u.lang = /[\u0600-\u06FF]/.test(txt) ? "ar-SA" : "en-US";
-  u.onstart = () => setStatus("ينطق النص...");
-  u.onend = () => setStatus("مستعد");
-  speechSynthesis.speak(u);
-}
-
-function createCardImg(){
-  const txt = ($("msgBox").value.trim() || "Basidi.ai").slice(0, 72);
-  const c = document.createElement("canvas");
-  c.width = 1024; c.height = 1024;
-  const ctx = c.getContext("2d");
-  const g = ctx.createLinearGradient(0, 0, 1024, 1024);
-  g.addColorStop(0, "#131314");
-  g.addColorStop(1, "#1e293b");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 1024, 1024);
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#60a5fa";
-  ctx.font = "bold 34px system-ui, sans-serif";
-  ctx.fillText("Basidi.ai", 512, 140);
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "bold 42px system-ui, sans-serif";
-  ctx.fillText(txt, 512, 512);
-  const url = c.toDataURL("image/png");
-
-  const { turn } = addTurn("assistant", "بطاقة نصية مولّدة:", false);
-  const frame = document.createElement("div");
-  frame.className = "media-frame";
-  const img = document.createElement("img");
-  img.src = url;
-  const dl = document.createElement("a");
-  dl.href = url;
-  dl.download = "basidi-card.png";
-  dl.textContent = "حفظ الصورة";
-  dl.className = "dl-link";
-  frame.append(img, dl);
-  turn.appendChild(frame);
-  setStatus("تم توليد الصورة");
-}
-
-function createClipVid(){
-  const txt = ($("msgBox").value.trim() || "Basidi.ai").slice(0, 45);
-  const c = document.createElement("canvas");
-  c.width = 640; c.height = 640;
-  const ctx = c.getContext("2d");
-  const { turn } = addTurn("assistant", "مقطع فيديو نصي:", false);
-  const frame = document.createElement("div");
-  frame.className = "media-frame";
-  turn.appendChild(frame);
-
-  if(typeof MediaRecorder === "undefined" || !c.captureStream){
-    frame.textContent = "المتصفح لا يدعم تسجيل الفيديو المباشر.";
-    return;
-  }
-  const rec = new MediaRecorder(c.captureStream(24));
-  const chunks = [];
-  rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
-  rec.onstop = () => {
-    const url = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
-    const vid = document.createElement("video");
-    vid.src = url; vid.controls = true; vid.autoplay = true; vid.loop = true;
-    const dl = document.createElement("a");
-    dl.href = url; dl.download = "basidi-clip.webm"; dl.textContent = "حفظ الفيديو"; dl.className = "dl-link";
-    frame.innerHTML = "";
-    frame.append(vid, dl);
-    setStatus("تم توليد الفيديو");
-  };
-  rec.start();
-  let step = 0;
-  const timer = setInterval(() => {
-    step++;
-    ctx.fillStyle = `hsl(${(step * 7) % 360}, 50%, 15%)`;
-    ctx.fillRect(0, 0, 640, 640);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 30px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(txt, 320, 320);
-    if(step >= 50){ clearInterval(timer); rec.stop(); }
-  }, 40);
-  setStatus("يولّد الفيديو...");
-}
-
-async function startBrowserEngine(){
-  setStatus("جاري تحميل نموذج المتصفح...");
-  try{
-    const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm");
-    const chosen = ($("modelField").value.trim() || apiCfg.model || "gemma-2-2b-it-q4f16_1-MLC");
-    webEngine = await CreateMLCEngine(chosen, {
-      initProgressCallback: ({ text }) => { if(text) setStatus(text.slice(0, 36)); }
-    });
-    browserRunActive = true;
-    setStatus("نموذج المتصفح جاهز");
-  }catch(e){
-    browserRunActive = false;
-    setStatus("تعذر تشغيل المتصفح: " + e.message, true);
-  }
-}
-
-function setGenerating(on){
-  generating = on;
-  const b = $("goBtn");
-  b.textContent = on ? "إيقاف" : "إرسال";
-  b.classList.toggle("send-btn", !on);
-  b.classList.toggle("stop-btn", on);
-}
-
-function resizeBox(){
-  const m = $("msgBox");
-  m.style.height = "36px";
-  m.style.height = Math.min(m.scrollHeight, 140) + "px";
-}
-
-function getEndpointUrl(){
-  const raw = ($("baseField").value.trim() || apiCfg.base_url || "").trim();
-  if(!raw) return "";
-  if(raw.endsWith("/chat/completions") || raw.endsWith("/completions")) return raw;
-  return raw.replace(/\/+$/, "") + "/chat/completions";
-}
-
-async function sendMessage(){
-  if(generating){ abortCtrl?.abort(); return; }
-  const text = $("msgBox").value.trim();
-  if(!text && !filesQueue.length) return;
-
-  const attached = filesQueue.map(f => ({ name: f.name, kb: f.kb }));
-  const content = text || ("ملفات: " + attached.map(x => x.name).join("، "));
-
-  $("msgBox").value = "";
-  resizeBox();
-  filesQueue = [];
-  renderPicked();
-  if(!thread.length) $("canvasStream").innerHTML = "";
-
-  thread.push({ role: "user", content, files: attached });
-  persistThread();
-  addTurn("user", content, false, attached);
-
-  const bot = addTurn("assistant", "...", false);
-  setGenerating(true);
-  setStatus("جاري الرد...");
-  abortCtrl = new AbortController();
-  const t0 = performance.now();
-  let firstAt = 0, chunkCount = 0;
-  let answer = "";
-
-  try{
-    const msgs = [
-      { role: "system", content: "Reply clearly in the user's language." },
-      ...thread.map(m => ({ role: m.role, content: m.content }))
-    ];
-
-    if(browserRunActive && webEngine){
-      const stream = await webEngine.chat.completions.create({ messages: msgs, stream: true });
-      for await (const part of stream){
-        const ch = part.choices?.[0]?.delta?.content || "";
-        if(ch){
-          if(!firstAt) firstAt = performance.now();
-          chunkCount++;
-          answer += ch;
-          bot.body.textContent = answer;
-          window.scrollTo(0, document.body.scrollHeight);
-        }
-      }
-    }else{
-      const endpoint = getEndpointUrl();
-      if(!endpoint){
-        throw new Error("لم يتم تحديد رابط API بعد. افتح «الإعدادات» وأدخل رابط الـ API أو اضغط «تشغيل داخل المتصفح».");
-      }
-
-      const key = ($("keyField").value.trim() || apiCfg.api_key || "").trim();
-      const model = ($("modelField").value.trim() || apiCfg.model || "gpt-4o-mini").trim();
-      const headers = { "Content-Type": "application/json" };
-      if(key) headers["Authorization"] = "Bearer " + key;
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers,
-        signal: abortCtrl.signal,
-        body: JSON.stringify({ model, stream: false, messages: msgs })
-      });
-
-      if(!res.ok){
-        let msg = "HTTP " + res.status;
-        try{ const d = await res.json(); msg = d.error?.message || d.error || d.detail || msg; }catch{}
-        throw new Error(msg);
-      }
-
-      const d = await res.json();
-      answer = d?.choices?.[0]?.message?.content || d?.reply || d?.output || "";
-      if(answer){
-        firstAt = performance.now();
-        chunkCount = Math.max(1, Math.round(answer.length / 4));
-      }
-      bot.body.textContent = answer;
-    }
-
-    if(!answer){
-      answer = "لم يصل أي نص من المزوّد. تحقّق من صحة رابط الـ API والمفتاح والنموذج في «الإعدادات».";
-    }
-    bot.body.textContent = answer;
-    bot.turn.appendChild(toolsFor(() => answer));
-
-    const now = performance.now();
-    const genSec = firstAt ? Math.max((now - firstAt) / 1000, 0.05) : 0;
-    setPerf({
-      total: (now - t0) / 1000,
-      ttft: firstAt ? (firstAt - t0) / 1000 : null,
-      tps: genSec > 0 ? chunkCount / genSec : null,
-      tokens: chunkCount || null,
-      chars: answer.length
-    });
-
-    thread.push({ role: "assistant", content: answer });
-    persistThread();
-    archiveCurrentThread();
-    renderSessions();
-    setStatus(saveEnabled ? "تم التسجيل في الأرشيف" : "مستعد");
-  }catch(err){
-    if(err.name === "AbortError"){
-      bot.body.textContent = answer || "تم الإيقاف.";
-      setStatus("متوقف");
-    }else{
-      const net = /Failed to fetch|NetworkError|load failed/i.test(err.message);
-      bot.body.textContent = net
-        ? "تعذّر الوصول إلى المزوّد (تحقق من الإنترنت، CORS، أو اضغط «تشغيل داخل المتصفح»)."
-        : "خطأ: " + err.message;
-      setStatus(net ? "تعذر الاتصال" : "خطأ", true);
-    }
-  }finally{
-    setGenerating(false);
-    abortCtrl = null;
-  }
-}
-
-function cfgMsg(txt, cls = ""){
+function setMsg(text, type = ""){
   const el = $("cfgMsg");
-  el.textContent = txt || "";
-  el.className = "cfg-msg " + cls;
-}
-
-function loadCfg(){
-  $("providerSel").value = apiCfg.provider || "openai-compatible";
-  $("modelField").value = apiCfg.model || "";
-  $("baseField").value = apiCfg.base_url || "";
-  $("keyField").value = apiCfg.api_key || "";
-  const ok = Boolean((apiCfg.base_url || "").trim());
-  cfgMsg(
-    ok ? "تم تحميل إعدادات المزوّد المحفوظة محليًا." : "أدخل رابط الـ API والمفتاح ثم اضغط «حفظ»، أو استخدم «تشغيل داخل المتصفح».",
-    ok ? "ok" : ""
-  );
+  el.textContent = text;
+  el.className = "msg " + type;
 }
 
 function saveCfg(){
-  apiCfg = {
-    provider: $("providerSel").value,
-    model: $("modelField").value.trim(),
-    base_url: $("baseField").value.trim(),
-    api_key: $("keyField").value.trim()
+  cfg = {
+    url: $("urlInput").value.trim(),
+    model: $("modelInput").value.trim(),
+    key: $("keyInput").value.trim()
   };
-  localStorage.setItem(STORAGE_KEYS.cfg, JSON.stringify(apiCfg));
-  cfgMsg("تم حفظ الإعدادات بنجاح.", "ok");
-  setStatus("تم حفظ الإعدادات");
+  localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  setMsg("تم حفظ الإعدادات.", "ok");
+  setStatus("تم الحفظ");
 }
 
-async function testCfg(){
-  saveCfg();
-  const endpoint = getEndpointUrl();
-  if(!endpoint){
-    cfgMsg("أدخل رابط الـ API أولًا لاختبار الاتصال.", "err");
+function addBubble(role, text){
+  const hero = $("hero");
+  if(hero) hero.remove();
+
+  const div = document.createElement("div");
+  div.className = "turn " + (role === "user" ? "me" : "bot");
+  if(role !== "user"){
+    const lbl = document.createElement("div");
+    lbl.className = "lbl";
+    lbl.textContent = "Basidi.ai";
+    div.appendChild(lbl);
+  }
+  const body = document.createElement("div");
+  body.textContent = text;
+  div.appendChild(body);
+  $("stream").appendChild(div);
+  div.scrollIntoView({ behavior: "smooth", block: "end" });
+  return body;
+}
+
+function normalizeUrl(raw){
+  const u = (raw || "").trim();
+  if(!u) return "";
+  if(u.endsWith("/chat/completions")) return u;
+  return u.replace(/\/+$/, "") + "/chat/completions";
+}
+
+async function startLocal(){
+  if(localReady){
+    setStatus("نموذج المتصفح جاهز");
     return;
   }
-  cfgMsg("جاري اختبار الاتصال...", "");
+  setStatus("جاري تحميل نموذج المتصفح...");
   try{
-    const headers = { "Content-Type": "application/json" };
-    if(apiCfg.api_key) headers["Authorization"] = "Bearer " + apiCfg.api_key;
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        model: apiCfg.model || "gpt-4o-mini",
-        max_tokens: 8,
-        messages: [{ role: "user", content: "hi" }]
-      })
+    const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm");
+    const model = ($("modelInput").value.trim() || cfg.model || "Qwen2.5-0.5B-Instruct-q4f16_1-MLC");
+    webEngine = await CreateMLCEngine(model, {
+      initProgressCallback: ({ text }) => {
+        if(text) setStatus(text.slice(0, 32));
+      }
     });
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    cfgMsg("الاتصال ناجح مع المزوّد!", "ok");
+    localReady = true;
+    setStatus("نموذج المتصفح جاهز");
   }catch(e){
-    cfgMsg("فشل الاختبار: " + e.message, "err");
+    localReady = false;
+    setStatus("تعذر تشغيل المتصفح", true);
+    addBubble("assistant", "تعذر تشغيل النموذج داخل المتصفح: " + e.message);
   }
 }
 
-$("toggleSettingsBtn").onclick = () => {
-  const open = $("settingsDrawer").classList.toggle("open");
-  if(open) loadCfg();
-};
-$("saveCfgBtn").onclick = saveCfg;
-$("testCfgBtn").onclick = testCfg;
-$("clearChatBtn").onclick = clearChat;
-$("localModeBtn").onclick = startBrowserEngine;
-$("newChatBtn").onclick = () => newChat(true);
-$("historyBtn").onclick = openSide;
-$("sideCloseBtn").onclick = closeSide;
-$("sideBackdrop").onclick = e => { if(e.target === $("sideBackdrop")) closeSide(); };
-$("cloudSaveBtn").onclick = saveToCloud;
-$("cloudPullBtn").onclick = pullFromCloud;
-$("switchMailBtn").onclick = () => {
-  closeSide();
-  showGate();
-};
+async function send(){
+  if(busy){
+    ctrl?.abort();
+    return;
+  }
+  const prompt = $("msgBox").value.trim();
+  if(!prompt) return;
 
-$("yesChoice").onclick = () => {
-  const mail = $("gateMail").value.trim();
-  if(!mail || !mail.includes("@")){
+  $("msgBox").value = "";
+  $("msgBox").style.height = "36px";
+
+  messages.push({ role: "user", content: prompt });
+  addBubble("user", prompt);
+  const out = addBubble("assistant", "...");
+
+  busy = true;
+  $("sendBtn").textContent = "إيقاف";
+  $("sendBtn").classList.remove("send-btn");
+  $("sendBtn").classList.add("stop-btn");
+  setStatus("جاري الرد...");
+  ctrl = new AbortController();
+
+  try{
+    let reply = "";
+    if(localReady && webEngine){
+      const res = await webEngine.chat.completions.create({
+        messages,
+        stream: false
+      });
+      reply = res?.choices?.[0]?.message?.content || "";
+    }else{
+      const endpoint = normalizeUrl($("urlInput").value || cfg.url);
+      if(!endpoint){
+        throw new Error("أدخل رابط API في الإعدادات أولاً أو اضغط «تشغيل داخل المتصفح».");
+      }
+      const key = ($("keyInput").value || cfg.key || "").trim();
+      const model = ($("modelInput").value || cfg.model || "openrouter/free").trim();
+      const headers = { "Content-Type": "application/json" };
+      if(key) headers["Authorization"] = "Bearer " + key;
+
+      const r = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        signal: ctrl.signal,
+        body: JSON.stringify({ model, messages })
+      });
+      if(!r.ok){
+        throw new Error("HTTP " + r.status);
+      }
+      const data = await r.json();
+      reply = data?.choices?.[0]?.message?.content || data?.reply || "";
+    }
+
+    out.textContent = reply || "لم يصل رد نصي.";
+    messages.push({ role: "assistant", content: out.textContent });
+    setStatus("مستعد");
+  }catch(err){
+    if(err.name === "AbortError"){
+      out.textContent = "تم الإيقاف.";
+      setStatus("متوقف");
+    }else{
+      out.textContent = "خطأ: " + err.message;
+      setStatus("تعذر الاتصال", true);
+    }
+  }finally{
+    busy = false;
+    ctrl = null;
+    $("sendBtn").textContent = "إرسال";
+    $("sendBtn").classList.remove("stop-btn");
+    $("sendBtn").classList.add("send-btn");
+  }
+}
+
+$("cfgBtn").onclick = () => $("drawer").classList.toggle("open");
+$("saveBtn").onclick = saveCfg;
+$("clearBtn").onclick = () => {
+  messages = [];
+  $("stream").innerHTML = `<div id="hero" class="hero"><h1>Basidi.ai</h1><p>تم مسح المحادثة</p></div>`;
+  setStatus("مستعد");
+};
+$("newBtn").onclick = $("clearBtn").onclick;
+$("localBtn").onclick = startLocal;
+$("sendBtn").onclick = send;
+$("msgBox").addEventListener("keydown", e => {
+  if(e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    send();
+  }
+});
+$("voiceBtn").onclick = () => {
+  const last = [...messages].reverse().find(m => m.role === "assistant")?.content;
+  if(!last || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(last);
+  u.lang = /[\u0600-\u06FF]/.test(last) ? "ar-SA" : "en-US";
+  speechSynthesis.speak(u);
+};
+</script>
+</body>
+</html>
