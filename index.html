@@ -20,7 +20,7 @@
   html,body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
   body{display:flex;flex-direction:column}
 
-  input,textarea,button{
+  input,textarea,button,select{
     font-family:inherit;color:var(--text);background:var(--panel);
     border:1px solid var(--border);border-radius:999px;font-size:13px;
   }
@@ -58,7 +58,6 @@
   .perf-bar::-webkit-scrollbar{display:none}
   .perf-bar b{color:#93c5fd;font-weight:600}
 
-  /* بوابة البريد الإلكتروني ونعم / لا */
   .gate-wrap{position:fixed;inset:0;z-index:50;background:rgba(10,10,11,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
   .gate-wrap.show{display:flex}
   .gate-card{width:min(420px,100%);background:var(--panel);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px}
@@ -86,7 +85,6 @@
   .tiny-btn{padding:4px 11px;font-size:12px;color:var(--muted)}
   .dl-link{display:inline-block;margin-top:8px;color:#60a5fa;font-size:13px}
 
-  /* سجل المحادثات والتخزين السحابي */
   .side-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none;justify-content:flex-start}
   .side-backdrop.show{display:flex}
   .side-panel{width:min(350px,90vw);height:100%;background:var(--panel);padding:18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
@@ -108,7 +106,7 @@
   .picked-tag button{padding:0 4px;background:transparent;border:none;color:#fca5a5}
   .composer{background:var(--panel);border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:12px 14px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
   #msgBox{width:100%;border:none;background:transparent;padding:6px 4px;min-height:36px;max-height:140px;resize:none;font-size:15px;border-radius:0}
-  #msgBox:focus,input:focus{outline:none}
+  #msgBox:focus,input:focus,select:focus{outline:none}
   .composer-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .plus-action{width:36px;height:36px;border-radius:50%;padding:0;font-size:20px}
   .mode-pill{font-size:12px;color:var(--muted);padding:5px 12px;border-radius:999px;background:var(--panel-2)}
@@ -125,8 +123,7 @@
 </head>
 <body>
 
-  <!-- بوابة البريد الإلكتروني ونعم / لا -->
-  <div id="gateWrap" class="gate-wrap show">
+  <div id="gateWrap" class="gate-wrap">
     <div class="gate-card">
       <div class="gate-q">إذا أردت تسجيل محادثاتك والرجوع إليها أدخل بريدك الإلكتروني</div>
       <input id="gateMail" type="email" placeholder="البريد الإلكتروني"/>
@@ -158,16 +155,19 @@
     <div id="settingsDrawer" class="settings-drawer">
       <div class="drawer-title">ربط مزوّد الذكاء الاصطناعي</div>
       <div class="settings-grid">
-        <select id="providerSel"></select>
-        <input id="modelField" type="text" placeholder="اسم النموذج (اتركه فارغاً للافتراضي)"/>
+        <select id="providerSel">
+          <option value="openai-compatible">OpenAI / OpenRouter / متوافق</option>
+          <option value="custom">نقطة نهاية مخصصة (Endpoint)</option>
+        </select>
+        <input id="modelField" type="text" placeholder="اسم النموذج (مثال: gpt-4o-mini أو gemma-2-2b-it-q4f16_1-MLC)"/>
       </div>
       <div class="settings-grid">
-        <input id="keyField" type="password" placeholder="مفتاح API" autocomplete="off"/>
+        <input id="keyField" type="password" placeholder="مفتاح API (اختياري حسب المزوّد)" autocomplete="off"/>
         <button id="saveCfgBtn" class="send-btn" type="button">حفظ</button>
         <button id="testCfgBtn" type="button">اختبار</button>
       </div>
       <div class="settings-grid">
-        <input id="baseField" type="text" placeholder="عنوان الـ API (اختياري)"/>
+        <input id="baseField" type="url" placeholder="رابط الـ API الكامل (مثال: https://openrouter.ai/api/v1/chat/completions)"/>
       </div>
       <div id="cfgMsg" class="cfg-msg"></div>
       <div class="settings-grid">
@@ -221,7 +221,6 @@
 
 <script type="module">
 const $ = id => document.getElementById(id);
-const CHAT_URL = "/chat";
 const CARDS = [
   "رتّب لي هذه الفكرة في نقاط واضحة",
   "اشرح لي الموضوع ببساطة ووضوح",
@@ -234,9 +233,20 @@ const STORAGE_KEYS = {
   email: "basidi_email",
   cloudUrl: "basidi_cloud_url",
   thread: "basidi_thread",
-  vault: "basidi_vault"
+  vault: "basidi_vault",
+  cfg: "basidi_api_cfg"
 };
 
+function loadSavedCfg(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.cfg) || "{}");
+  }catch{
+    return {};
+  }
+}
+
+let apiCfg = loadSavedCfg();
+let saveModeAnswered = localStorage.getItem(STORAGE_KEYS.saveMode) !== null;
 let saveEnabled = localStorage.getItem(STORAGE_KEYS.saveMode) === "yes";
 let userEmail = localStorage.getItem(STORAGE_KEYS.email) || "";
 let thread = saveEnabled ? JSON.parse(localStorage.getItem(STORAGE_KEYS.thread) || "[]") : [];
@@ -656,7 +666,7 @@ async function startBrowserEngine(){
   setStatus("جاري تحميل نموذج المتصفح...");
   try{
     const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm");
-    const chosen = $("modelField").value.trim() || "gemma-2-2b-it-q4f16_1-MLC";
+    const chosen = ($("modelField").value.trim() || apiCfg.model || "gemma-2-2b-it-q4f16_1-MLC");
     webEngine = await CreateMLCEngine(chosen, {
       initProgressCallback: ({ text }) => { if(text) setStatus(text.slice(0, 36)); }
     });
@@ -680,6 +690,13 @@ function resizeBox(){
   const m = $("msgBox");
   m.style.height = "36px";
   m.style.height = Math.min(m.scrollHeight, 140) + "px";
+}
+
+function getEndpointUrl(){
+  const raw = ($("baseField").value.trim() || apiCfg.base_url || "").trim();
+  if(!raw) return "";
+  if(raw.endsWith("/chat/completions") || raw.endsWith("/completions")) return raw;
+  return raw.replace(/\/+$/, "") + "/chat/completions";
 }
 
 async function sendMessage(){
@@ -727,71 +744,51 @@ async function sendMessage(){
         }
       }
     }else{
-      const res = await fetch(CHAT_URL, {
+      const endpoint = getEndpointUrl();
+      if(!endpoint){
+        throw new Error("لم يتم تحديد رابط API بعد. افتح «الإعدادات» وأدخل رابط الـ API أو اضغط «تشغيل داخل المتصفح».");
+      }
+
+      const key = ($("keyField").value.trim() || apiCfg.api_key || "").trim();
+      const model = ($("modelField").value.trim() || apiCfg.model || "gpt-4o-mini").trim();
+      const headers = { "Content-Type": "application/json" };
+      if(key) headers["Authorization"] = "Bearer " + key;
+
+      const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         signal: abortCtrl.signal,
-        body: JSON.stringify({ stream: true, messages: msgs })
+        body: JSON.stringify({ model, stream: false, messages: msgs })
       });
+
       if(!res.ok){
         let msg = "HTTP " + res.status;
-        try{ const d = await res.json(); msg = d.error || d.detail || msg; }catch{}
+        try{ const d = await res.json(); msg = d.error?.message || d.error || d.detail || msg; }catch{}
         throw new Error(msg);
       }
 
-      const ct = res.headers.get("content-type") || "";
-      if(!ct.includes("application/json") && !ct.includes("event-stream")){
-        const raw = await res.text();
-        throw new Error("استجابة غير متوقعة من الخادم (HTTP " + res.status + "). " +
-                        (raw || "").replace(/<[^>]+>/g, " ").trim().slice(0, 120));
+      const d = await res.json();
+      answer = d?.choices?.[0]?.message?.content || d?.reply || d?.output || "";
+      if(answer){
+        firstAt = performance.now();
+        chunkCount = Math.max(1, Math.round(answer.length / 4));
       }
-      if(ct.includes("application/json")){
-        const d = await res.json();
-        answer = d?.choices?.[0]?.message?.content || d?.error || "";
-        bot.body.textContent = answer;
-      }else{
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
-        let buf = "";
-        while(true){
-          const { done, value } = await reader.read();
-          if(done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split("\n");
-          buf = lines.pop() || "";
-          for(const line of lines){
-            const cl = line.trim();
-            if(!cl.startsWith("data:")) continue;
-            const raw = cl.slice(5).trim();
-            if(!raw || raw === "[DONE]") continue;
-            try{
-              const ch = JSON.parse(raw)?.choices?.[0]?.delta?.content || "";
-              if(ch){
-                if(!firstAt) firstAt = performance.now();
-                chunkCount++;
-                answer += ch;
-                bot.body.textContent = answer;
-                window.scrollTo(0, document.body.scrollHeight);
-              }
-            }catch{}
-          }
-        }
-      }
+      bot.body.textContent = answer;
     }
 
     if(!answer){
-      answer = "لم يصل أي نص من الخادم. تحقّق من أن الخادم يعمل، ومن إعدادات المزوّد في نافذة «الإعدادات».";
+      answer = "لم يصل أي نص من المزوّد. تحقّق من صحة رابط الـ API والمفتاح والنموذج في «الإعدادات».";
     }
     bot.body.textContent = answer;
     bot.turn.appendChild(toolsFor(() => answer));
 
     const now = performance.now();
-    const genSec = firstAt ? (now - firstAt) / 1000 : 0;
+    const genSec = firstAt ? Math.max((now - firstAt) / 1000, 0.05) : 0;
     setPerf({
       total: (now - t0) / 1000,
       ttft: firstAt ? (firstAt - t0) / 1000 : null,
       tps: genSec > 0 ? chunkCount / genSec : null,
-      tokens: chunkCount,
+      tokens: chunkCount || null,
       chars: answer.length
     });
 
@@ -807,9 +804,9 @@ async function sendMessage(){
     }else{
       const net = /Failed to fetch|NetworkError|load failed/i.test(err.message);
       bot.body.textContent = net
-        ? "تعذّر الوصول إلى الخادم. تأكّد من أن التطبيق يعمل أو اضغط «تشغيل داخل المتصفح»."
+        ? "تعذّر الوصول إلى المزوّد (تحقق من الإنترنت، CORS، أو اضغط «تشغيل داخل المتصفح»)."
         : "خطأ: " + err.message;
-      setStatus(net ? "الخادم غير متاح" : "تعذر الاتصال", true);
+      setStatus(net ? "تعذر الاتصال" : "خطأ", true);
     }
   }finally{
     setGenerating(false);
@@ -817,156 +814,82 @@ async function sendMessage(){
   }
 }
 
-let cfgCache = null;
 function cfgMsg(txt, cls = ""){
   const el = $("cfgMsg");
   el.textContent = txt || "";
   el.className = "cfg-msg " + cls;
 }
 
-async function loadCfg(){
-  try{
-    const d = await fetch("/settings").then(r => r.json());
-    cfgCache = d;
-    const sel = $("providerSel");
-    sel.innerHTML = "";
-    Object.entries(d.providers || {}).forEach(([k]) => {
-      const o = document.createElement("option");
-      o.value = k;
-      o.textContent = k;
-      sel.appendChild(o);
-    });
-    sel.value = d.provider;
-    $("modelField").value = d.model || "";
-    $("baseField").value = d.base_url || "";
-    $("keyField").value = "";
-    $("keyField").placeholder = d.has_key ? ("مفتاح محفوظ: " + d.key_preview) : "مفتاح API";
-    cfgMsg(d.configured ? "المزوّد مربوط وجاهز." : "لم يُربط مزوّد بعد — الردود تجريبية.", d.configured ? "ok" : "");
-  }catch(e){
-    cfgMsg("تعذر قراءة الإعدادات: " + e.message, "err");
-  }
+function loadCfg(){
+  $("providerSel").value = apiCfg.provider || "openai-compatible";
+  $("modelField").value = apiCfg.model || "";
+  $("baseField").value = apiCfg.base_url || "";
+  $("keyField").value = apiCfg.api_key || "";
+  const ok = Boolean((apiCfg.base_url || "").trim());
+  cfgMsg(
+    ok ? "تم تحميل إعدادات المزوّد المحفوظة محليًا." : "أدخل رابط الـ API والمفتاح ثم اضغط «حفظ»، أو استخدم «تشغيل داخل المتصفح».",
+    ok ? "ok" : ""
+  );
 }
 
-async function saveCfg(){
-  const body = {
+function saveCfg(){
+  apiCfg = {
     provider: $("providerSel").value,
     model: $("modelField").value.trim(),
-    base_url: $("baseField").value.trim()
+    base_url: $("baseField").value.trim(),
+    api_key: $("keyField").value.trim()
   };
-  const k = $("keyField").value.trim();
-  if(k) body.api_key = k;
-  cfgMsg("جاري الحفظ...");
-  try{
-    const d = await fetch("/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }).then(r => r.json());
-    cfgCache = d;
-    $("keyField").value = "";
-    $("keyField").placeholder = d.has_key ? ("مفتاح محفوظ: " + d.key_preview) : "مفتاح API";
-    cfgMsg(d.configured ? "تم الحفظ. المزوّد جاهز." : "تم الحفظ لكن لا يوجد مفتاح.", d.configured ? "ok" : "");
-    setStatus("تم حفظ إعدادات المزوّد");
-  }catch(e){
-    cfgMsg("تعذر الحفظ: " + e.message, "err");
-  }
+  localStorage.setItem(STORAGE_KEYS.cfg, JSON.stringify(apiCfg));
+  cfgMsg("تم حفظ الإعدادات بنجاح.", "ok");
+  setStatus("تم حفظ الإعدادات");
 }
 
 async function testCfg(){
-  cfgMsg("جاري الاختبار...");
+  saveCfg();
+  const endpoint = getEndpointUrl();
+  if(!endpoint){
+    cfgMsg("أدخل رابط الـ API أولًا لاختبار الاتصال.", "err");
+    return;
+  }
+  cfgMsg("جاري اختبار الاتصال...", "");
   try{
-    const d = await fetch("/settings/test", { method: "POST" }).then(r => r.json());
-    if(d.ok) cfgMsg("نجح الاتصال بـ " + d.provider + " / " + d.model + " ← «" + (d.sample || "") + "»", "ok");
-    else cfgMsg("فشل: " + d.error, "err");
+    const headers = { "Content-Type": "application/json" };
+    if(apiCfg.api_key) headers["Authorization"] = "Bearer " + apiCfg.api_key;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        model: apiCfg.model || "gpt-4o-mini",
+        max_tokens: 8,
+        messages: [{ role: "user", content: "hi" }]
+      })
+    });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    cfgMsg("الاتصال ناجح مع المزوّد!", "ok");
   }catch(e){
     cfgMsg("فشل الاختبار: " + e.message, "err");
   }
 }
 
-$("yesChoice").onclick = () => {
-  const mail = $("gateMail").value.trim();
-  if(!mail || !mail.includes("@")){
-    $("gateErr").textContent = "أدخل بريداً إلكترونياً صحيحاً أولاً.";
-    return;
-  }
-  $("gateErr").textContent = "";
-  userEmail = mail;
-  saveEnabled = true;
-  localStorage.setItem(STORAGE_KEYS.email, userEmail);
-  localStorage.setItem(STORAGE_KEYS.saveMode, "yes");
-  hideGate();
-  syncCloudBox();
-  renderTurns();
-  renderSessions();
-  setStatus("تسجيل المحادثات مفعل");
-  $("sideBackdrop").classList.add("show");
+$("toggleSettingsBtn").onclick = () => {
+  const open = $("settingsDrawer").classList.toggle("open");
+  if(open) loadCfg();
 };
-
-$("noChoice").onclick = () => {
-  $("gateErr").textContent = "";
-  saveEnabled = false;
-  localStorage.setItem(STORAGE_KEYS.saveMode, "no");
-  localStorage.removeItem(STORAGE_KEYS.thread);
-  localStorage.removeItem(STORAGE_KEYS.vault);
-  thread = [];
-  vault = [];
-  activeSessionId = null;
-  hideGate();
-  syncCloudBox();
-  renderTurns();
-  renderSessions();
-  setStatus("دون تسجيل المحادثات");
-};
-
+$("saveCfgBtn").onclick = saveCfg;
+$("testCfgBtn").onclick = testCfg;
+$("clearChatBtn").onclick = clearChat;
+$("localModeBtn").onclick = startBrowserEngine;
+$("newChatBtn").onclick = () => newChat(true);
+$("historyBtn").onclick = openSide;
+$("sideCloseBtn").onclick = closeSide;
+$("sideBackdrop").onclick = e => { if(e.target === $("sideBackdrop")) closeSide(); };
+$("cloudSaveBtn").onclick = saveToCloud;
+$("cloudPullBtn").onclick = pullFromCloud;
 $("switchMailBtn").onclick = () => {
   closeSide();
   showGate();
 };
 
-$("cloudSaveBtn").onclick = saveToCloud;
-$("cloudPullBtn").onclick = pullFromCloud;
-$("cloudUrlField").onchange = () => localStorage.setItem(STORAGE_KEYS.cloudUrl, $("cloudUrlField").value.trim());
-
-$("historyBtn").onclick = openSide;
-$("sideCloseBtn").onclick = closeSide;
-$("sideBackdrop").addEventListener("click", e => { if(e.target === $("sideBackdrop")) closeSide(); });
-$("newChatBtn").onclick = () => newChat();
-$("toggleSettingsBtn").onclick = () => {
-  $("settingsDrawer").classList.toggle("open");
-  if($("settingsDrawer").classList.contains("open")) loadCfg();
-};
-$("saveCfgBtn").onclick = saveCfg;
-$("testCfgBtn").onclick = testCfg;
-$("providerSel").onchange = () => {
-  const p = cfgCache?.providers?.[$("providerSel").value];
-  if(p){ $("modelField").value = p.model; $("baseField").value = p.base_url; }
-};
-$("clearChatBtn").onclick = clearChat;
-$("localModeBtn").onclick = startBrowserEngine;
-
-$("plusPickBtn").onclick = () => $("fileBox").click();
-$("fileBox").onchange = () => {
-  Array.from($("fileBox").files || []).forEach(f => {
-    filesQueue.push({ name: f.name, kb: Math.max(1, Math.round(f.size / 1024)) });
-  });
-  $("fileBox").value = "";
-  renderPicked();
-};
-
-$("boxVoice").onclick = () => speakNow();
-$("boxImage").onclick = createCardImg;
-$("boxVideo").onclick = createClipVid;
-
-$("goBtn").onclick = sendMessage;
-$("msgBox").addEventListener("input", resizeBox);
-$("msgBox").addEventListener("keydown", e => {
-  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
-});
-
-loadCfg();
-syncCloudBox();
-renderTurns();
-renderSessions();
-</script>
-</body>
-</html>
+$("yesChoice").onclick = () => {
+  const mail = $("gateMail").value.trim();
+  if(!mail || !mail.includes("@")){
