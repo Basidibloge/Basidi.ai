@@ -92,7 +92,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     button {
@@ -101,17 +101,17 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--bg-card);
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       cursor: pointer;
       transition: 0.2s ease;
     }
 
     button.icon-btn {
-      padding: 8px 11px;
+      padding: 7px 10px;
       font-weight: 600;
     }
 
-    button.mode-btn.active {
+    button.mode-btn.active, button.fast-btn.active {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #04101d;
       border-color: transparent;
@@ -286,7 +286,9 @@
 
       <div class="controls">
         <button id="chatModeBtn" class="icon-btn mode-btn active" type="button">دردشة</button>
+        <button id="searchModeBtn" class="icon-btn mode-btn" type="button">بحث</button>
         <button id="mediaModeBtn" class="icon-btn mode-btn" type="button">أوامر صورة/فيديو</button>
+        <button id="fastBtn" class="icon-btn fast-btn active" type="button" title="وضع التسريع">تسريع</button>
         <button id="clearBtn" class="icon-btn" type="button" title="محادثة جديدة">جديد</button>
       </div>
     </header>
@@ -294,22 +296,22 @@
     <main id="chatArea" class="chat-area">
       <div id="welcomeBox" class="welcome">
         <h1>مرحباً بك في Basidi.ai</h1>
-        <p>اسأل في الدردشة العادية أو انتقل إلى <strong>أوامر صورة/فيديو</strong> لتحويل فكرتك إلى أوامر تفصيلية جاهزة لأدوات الصور والفيديو.</p>
+        <p>اختر <strong>دردشة</strong>، <strong>بحث</strong> لتنظيم وتحليل الموضوع وصياغة عبارات بحث دقيقة، أو <strong>أوامر صورة/فيديو</strong> لتوليد أوامر المشاهد.</p>
         <div class="chips">
           <button class="chip" type="button" data-prompt="اعطني فكرة فيديو قصير مشوق مع وصف للمشاهد والحركة والصوت.">فكرة فيديو</button>
+          <button class="chip" type="button" data-prompt="لخص لي أهم النقاط حول موضوع: ">تحليل وبحث</button>
           <button class="chip" type="button" data-prompt="اكتب لي وصفاً تفصيلياً لصورة فنية عالية الجودة بإضاءة سينمائية.">وصف صورة</button>
-          <button class="chip" type="button" data-prompt="ساعدني في صياغة قصة قصيرة مشوقة باللغة العربية.">قصة قصيرة</button>
         </div>
       </div>
     </main>
 
     <div class="composer-wrap">
       <form id="chatForm" class="composer">
-        <textarea id="promptInput" rows="1" placeholder="اكتب رسالتك أو فكرة المشهد هنا..." required></textarea>
+        <textarea id="promptInput" rows="1" placeholder="اكتب رسالتك أو موضوع البحث هنا..." required></textarea>
         <button id="sendBtn" class="send-btn" type="submit">إرسال</button>
       </form>
       <div class="status-bar">
-        <span id="statusText">جاهز — وضع الدردشة</span>
+        <span id="statusText">جاهز — وضع الدردشة (تسريع مفعل)</span>
         <span>Enter للإرسال</span>
       </div>
     </div>
@@ -318,13 +320,16 @@
   <script>
     const AI_CONFIG = {
       proxyUrl: "https://holy-voice-fa49.basidibloge.workers.dev",
-      defaultModel: "gemini-3.8-flash"
+      defaultModel: "gemini-3.8-flash",
+      timeoutMs: 18000
     };
 
     const SYSTEM_PROMPTS = {
-      chat: "أنت مساعد Basidi.ai الذكي، تجيب بوضوح واحترام ومساعدة عملية باللغة التي يكتب بها المستخدم دون ذكر مزودين خارجيين.",
+      chat: "أنت مساعد Basidi.ai الذكي، أجب بوضوح، اختصار مفيد، وسرعة باللغة التي يكتب بها المستخدم دون ذكر مزودين خارجيين.",
+      search:
+        "أنت مساعد Basidi.ai للبحث والتحليل. عندما يعطيك المستخدم موضوعاً أو سؤالاً: 1) أعطِ ملخصاً منظماً ونقاطاً واضحة، 2) اذكر ما يحتاج للتحقق من مصادر حية إن كان متغيراً مع الزمن، 3) اكتب 3 عبارات بحث قصيرة ومباشرة يمكن نسخها للبحث.",
       media:
-        "أنت خبير Basidi.ai في كتابة أوامر توليد الصور والفيديو (Image & Video Prompts). عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مفصلاً ومباشراً باللغة الإنجليزية جاهزاً للنسخ لأدوات توليد الصور والفيديو، 2) شرحاً واضحاً للمشهد وحركة الكاميرا والإضاءة والجو العام بالعربية."
+        "أنت خبير Basidi.ai في كتابة أوامر توليد الصور والفيديو. عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مركزاً ومباشراً بالإنجليزية جاهزاً للنسخ، 2) شرحاً مختصراً للمشهد وحركة الكاميرا والإضاءة بالعربية."
     };
 
     const chatArea = document.getElementById("chatArea");
@@ -334,24 +339,42 @@
     const sendBtn = document.getElementById("sendBtn");
     const clearBtn = document.getElementById("clearBtn");
     const chatModeBtn = document.getElementById("chatModeBtn");
+    const searchModeBtn = document.getElementById("searchModeBtn");
     const mediaModeBtn = document.getElementById("mediaModeBtn");
+    const fastBtn = document.getElementById("fastBtn");
     const statusText = document.getElementById("statusText");
 
     let currentMode = "chat";
+    let fastMode = true;
     let messages = [{ role: "system", content: SYSTEM_PROMPTS.chat }];
     let isSending = false;
+
+    function refreshStatusText() {
+      const modeNames = {
+        chat: "وضع الدردشة",
+        search: "وضع البحث والتحليل",
+        media: "وضع أوامر صورة/فيديو"
+      };
+      const speedLabel = fastMode ? "تسريع مفعل" : "رد أوسع";
+      statusText.textContent = `جاهز — ${modeNames[currentMode]} (${speedLabel})`;
+    }
 
     function updateModeUI(mode) {
       currentMode = mode;
       chatModeBtn.classList.toggle("active", mode === "chat");
+      searchModeBtn.classList.toggle("active", mode === "search");
       mediaModeBtn.classList.toggle("active", mode === "media");
-      promptInput.placeholder =
-        mode === "media"
-          ? "اكتب فكرة الصورة أو الفيديو (مثلاً: مشهد غروب فوق الصحراء بحركة كاميرا بطيئة)..."
-          : "اكتب رسالتك هنا...";
-      statusText.textContent =
-        mode === "media" ? "جاهز — وضع أوامر صورة/فيديو" : "جاهز — وضع الدردشة";
+
+      if (mode === "media") {
+        promptInput.placeholder = "اكتب فكرة الصورة أو الفيديو...";
+      } else if (mode === "search") {
+        promptInput.placeholder = "اكتب موضوع البحث أو السؤال للتحليل وصياغة كلمات البحث...";
+      } else {
+        promptInput.placeholder = "اكتب رسالتك هنا...";
+      }
+
       messages = [{ role: "system", content: SYSTEM_PROMPTS[mode] }];
+      refreshStatusText();
     }
 
     function autoResizeTextarea() {
@@ -391,23 +414,33 @@
       sendBtn.disabled = true;
       statusText.textContent = "جاري المعالجة...";
 
-      const formattedInput =
-        currentMode === "media"
-          ? `صمم أمراً احترافياً للصورة والفيديو بناءً على هذه الفكرة: ${cleanText}`
-          : cleanText;
+      let formattedInput = cleanText;
+      if (currentMode === "media") {
+        formattedInput = `صمم أمراً احترافياً للصورة والفيديو بناءً على هذه الفكرة: ${cleanText}`;
+      } else if (currentMode === "search") {
+        formattedInput = `حلل هذا الموضوع ورتب نقاطه واكتب عبارات بحث جاهزة له: ${cleanText}`;
+      }
 
       appendMessage("user", cleanText);
       messages.push({ role: "user", content: formattedInput });
 
       const aiBubble = appendMessage("assistant", "...");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), AI_CONFIG.timeoutMs);
 
       try {
+        const contextMessages = fastMode
+          ? [messages[0], ...messages.slice(-4)]
+          : [messages[0], ...messages.slice(-8)];
+
         const response = await fetch(AI_CONFIG.proxyUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             model: AI_CONFIG.defaultModel,
-            messages: messages
+            fastMode: fastMode,
+            messages: contextMessages
           })
         });
 
@@ -436,9 +469,14 @@
         messages.push({ role: "assistant", content: fullReply });
         statusText.textContent = "تم الرد";
       } catch (err) {
-        aiBubble.textContent = `تعذر إتمام الطلب: ${err.message}`;
+        const msg =
+          err.name === "AbortError"
+            ? "انتهت مهلة الانتظار (الرد استغرق وقتاً طويلاً)، أعد المحاولة."
+            : `تعذر إتمام الطلب: ${err.message}`;
+        aiBubble.textContent = msg;
         statusText.textContent = "حدث خطأ";
       } finally {
+        clearTimeout(timer);
         isSending = false;
         sendBtn.disabled = false;
         chatArea.scrollTop = chatArea.scrollHeight;
@@ -446,7 +484,14 @@
     }
 
     chatModeBtn.addEventListener("click", () => updateModeUI("chat"));
+    searchModeBtn.addEventListener("click", () => updateModeUI("search"));
     mediaModeBtn.addEventListener("click", () => updateModeUI("media"));
+
+    fastBtn.addEventListener("click", () => {
+      fastMode = !fastMode;
+      fastBtn.classList.toggle("active", fastMode);
+      refreshStatusText();
+    });
 
     chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -478,9 +523,17 @@
     document.querySelectorAll(".chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         const preset = chip.getAttribute("data-prompt") || "";
-        sendMessage(preset);
+        if (preset.endsWith(": ")) {
+          promptInput.value = preset;
+          autoResizeTextarea();
+          promptInput.focus();
+        } else {
+          sendMessage(preset);
+        }
       });
     });
+
+    refreshStatusText();
   </script>
 </body>
 </html>
