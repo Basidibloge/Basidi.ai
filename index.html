@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Basidi.ai</title>
   <style>
     :root {
@@ -92,7 +95,7 @@
       gap: 8px;
     }
 
-    select, button {
+    button {
       font-family: inherit;
       color: var(--text);
       border: 1px solid var(--border);
@@ -101,11 +104,6 @@
       font-size: 0.84rem;
       cursor: pointer;
       transition: 0.2s ease;
-    }
-
-    select {
-      padding: 8px 10px;
-      max-width: 170px;
     }
 
     button.icon-btn {
@@ -120,11 +118,11 @@
       font-weight: 700;
     }
 
-    button:hover, select:hover {
+    button:hover {
       border-color: var(--accent);
     }
 
-    button:focus-visible, select:focus-visible, textarea:focus-visible {
+    button:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--gold);
       outline-offset: 2px;
     }
@@ -289,10 +287,6 @@
       <div class="controls">
         <button id="chatModeBtn" class="icon-btn mode-btn active" type="button">دردشة</button>
         <button id="mediaModeBtn" class="icon-btn mode-btn" type="button">أوامر صورة/فيديو</button>
-        <select id="modelSelect" aria-label="اختيار النموذج">
-          <option value="gemini-3.5-flash-lite">Basidi Flash Lite</option>
-          <option value="gemini-2.5-flash">Basidi Pro Flash</option>
-        </select>
         <button id="clearBtn" class="icon-btn" type="button" title="محادثة جديدة">جديد</button>
       </div>
     </header>
@@ -324,7 +318,7 @@
   <script>
     const AI_CONFIG = {
       proxyUrl: "https://holy-voice-fa49.basidibloge.workers.dev",
-      defaultModel: "gemini-3.5-flash-lite"
+      defaultModel: "gemini-3.8-flash"
     };
 
     const SYSTEM_PROMPTS = {
@@ -341,7 +335,6 @@
     const clearBtn = document.getElementById("clearBtn");
     const chatModeBtn = document.getElementById("chatModeBtn");
     const mediaModeBtn = document.getElementById("mediaModeBtn");
-    const modelSelect = document.getElementById("modelSelect");
     const statusText = document.getElementById("statusText");
 
     let currentMode = "chat";
@@ -413,7 +406,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            model: modelSelect.value || AI_CONFIG.defaultModel,
+            model: AI_CONFIG.defaultModel,
             messages: messages
           })
         });
