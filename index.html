@@ -280,7 +280,7 @@
         <div class="brand-badge">B</div>
         <div>
           <div class="brand-title">Basidi.ai</div>
-          <div class="brand-sub">مساعد ذكي واستوديو أوامر الصور والفيديو</div>
+          <div class="brand-sub">مساعد ذكي + محرك ليزون للبحث والتسريع</div>
         </div>
       </div>
 
@@ -288,7 +288,7 @@
         <button id="chatModeBtn" class="icon-btn mode-btn active" type="button">دردشة</button>
         <button id="searchModeBtn" class="icon-btn mode-btn" type="button">بحث</button>
         <button id="mediaModeBtn" class="icon-btn mode-btn" type="button">أوامر صورة/فيديو</button>
-        <button id="fastBtn" class="icon-btn fast-btn active" type="button" title="وضع التسريع">تسريع</button>
+        <button id="fastBtn" class="icon-btn fast-btn active" type="button" title="محرك ليزون للتسريع">تسريع</button>
         <button id="clearBtn" class="icon-btn" type="button" title="محادثة جديدة">جديد</button>
       </div>
     </header>
@@ -296,10 +296,10 @@
     <main id="chatArea" class="chat-area">
       <div id="welcomeBox" class="welcome">
         <h1>مرحباً بك في Basidi.ai</h1>
-        <p>اختر <strong>دردشة</strong>، <strong>بحث</strong> لتنظيم وتحليل الموضوع وصياغة عبارات بحث دقيقة، أو <strong>أوامر صورة/فيديو</strong> لتوليد أوامر المشاهد.</p>
+        <p>يشتغل بدعم <strong>محرك ليزون</strong> لتسريع الاستجابة وتنظيم <strong>البحث</strong> وتوليد <strong>أوامر صورة/فيديو</strong>.</p>
         <div class="chips">
           <button class="chip" type="button" data-prompt="اعطني فكرة فيديو قصير مشوق مع وصف للمشاهد والحركة والصوت.">فكرة فيديو</button>
-          <button class="chip" type="button" data-prompt="لخص لي أهم النقاط حول موضوع: ">تحليل وبحث</button>
+          <button class="chip" type="button" data-prompt="لخص لي أهم النقاط حول موضوع: ">بحث ليزون</button>
           <button class="chip" type="button" data-prompt="اكتب لي وصفاً تفصيلياً لصورة فنية عالية الجودة بإضاءة سينمائية.">وصف صورة</button>
         </div>
       </div>
@@ -311,25 +311,27 @@
         <button id="sendBtn" class="send-btn" type="submit">إرسال</button>
       </form>
       <div class="status-bar">
-        <span id="statusText">جاهز — وضع الدردشة (تسريع مفعل)</span>
+        <span id="statusText">ليزون جاهز — وضع الدردشة (تسريع مفعل)</span>
         <span>Enter للإرسال</span>
       </div>
     </div>
   </div>
 
   <script>
-    const AI_CONFIG = {
+    const LIZON_ENGINE = {
+      name: "ليزون",
       proxyUrl: "https://holy-voice-fa49.basidibloge.workers.dev",
       defaultModel: "gemini-3.8-flash",
-      timeoutMs: 35000
+      timeoutMs: 25000,
+      useLocalFallback: true
     };
 
     const SYSTEM_PROMPTS = {
-      chat: "أنت مساعد Basidi.ai الذكي، أجب بوضوح، اختصار مفيد، وسرعة باللغة التي يكتب بها المستخدم دون ذكر مزودين خارجيين.",
+      chat: "أنت مساعد Basidi.ai المدعوم بمحرك ليزون، أجب بوضوح، اختصار مفيد، وسرعة باللغة التي يكتب بها المستخدم.",
       search:
-        "أنت مساعد Basidi.ai للبحث والتحليل. عندما يعطيك المستخدم موضوعاً أو سؤالاً: 1) أعطِ ملخصاً منظماً ونقاطاً واضحة، 2) اذكر ما يحتاج للتحقق من مصادر حية إن كان متغيراً مع الزمن، 3) اكتب 3 عبارات بحث قصيرة ومباشرة يمكن نسخها للبحث.",
+        "أنت محرك ليزون للبحث والتحليل داخل Basidi.ai. عندما يعطيك المستخدم موضوعاً أو سؤالاً: 1) أعطِ ملخصاً منظماً ونقاطاً واضحة، 2) اذكر ما يحتاج للتحقق من مصادر حية إن كان متغيراً مع الزمن، 3) اكتب 3 عبارات بحث قصيرة ومباشرة يمكن نسخها للبحث.",
       media:
-        "أنت خبير Basidi.ai في كتابة أوامر توليد الصور والفيديو. عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مركزاً ومباشراً بالإنجليزية جاهزاً للنسخ، 2) شرحاً مختصراً للمشهد وحركة الكاميرا والإضاءة بالعربية."
+        "أنت خبير Basidi.ai ومحرك ليزون في كتابة أوامر توليد الصور والفيديو. عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مركزاً ومباشراً بالإنجليزية جاهزاً للنسخ، 2) شرحاً مختصراً للمشهد وحركة الكاميرا والإضاءة بالعربية."
     };
 
     const chatArea = document.getElementById("chatArea");
@@ -349,14 +351,42 @@
     let messages = [{ role: "system", content: SYSTEM_PROMPTS.chat }];
     let isSending = false;
 
+    function buildLizonFallback(rawText, mode) {
+      const clean = rawText.trim();
+      if (mode === "media") {
+        return (
+          "[محرك ليزون — رد فوري]\n" +
+          "Prompt (EN): Cinematic shot inspired by: " + clean +
+          ", dramatic lighting, smooth camera movement, high detail, 4k.\n" +
+          "الشرح (AR): مشهد سينمائي يركّز على الفكرة (" + clean + ") مع إضاءة واضحة وحركة كاميرا هادئة."
+        );
+      }
+      if (mode === "search") {
+        const keywords = clean.split(/\s+/).slice(0, 5).join(" ");
+        return (
+          "[محرك ليزون — مساعد البحث الفوري]\n" +
+          "الموضوع: " + clean + "\n" +
+          "عبارات بحث جاهزة للنسخ:\n" +
+          "1) " + keywords + "\n" +
+          "2) شرح " + keywords + " ونقاطه الرئيسية\n" +
+          "3) أحدث معلومات حول " + keywords
+        );
+      }
+      return (
+        "[محرك ليزون — رد فوري]\n" +
+        "تم استلام رسالتك: «" + clean + "».\n" +
+        "السيرفر الخارجي تأخر في الاستجابة، ففعّل محرك ليزون الرد الفوري. أعد المحاولة بعد قليل للاتصال بالسيرفر."
+      );
+    }
+
     function refreshStatusText() {
       const modeNames = {
         chat: "وضع الدردشة",
         search: "وضع البحث والتحليل",
         media: "وضع أوامر صورة/فيديو"
       };
-      const speedLabel = fastMode ? "تسريع مفعل" : "رد أوسع";
-      statusText.textContent = `جاهز — ${modeNames[currentMode]} (${speedLabel})`;
+      const speedLabel = fastMode ? "تسريع ليزون مفعل" : "رد أوسع";
+      statusText.textContent = `ليزون جاهز — ${modeNames[currentMode]} (${speedLabel})`;
     }
 
     function updateModeUI(mode) {
@@ -414,10 +444,10 @@
       sendBtn.disabled = true;
 
       const startedAt = Date.now();
-      statusText.textContent = "جاري المعالجة... 0s";
+      statusText.textContent = "ليزون يعالج... 0s";
       const elapsedInterval = setInterval(() => {
         const secs = Math.floor((Date.now() - startedAt) / 1000);
-        statusText.textContent = `جاري المعالجة... ${secs}s`;
+        statusText.textContent = `ليزون يعالج... ${secs}s`;
       }, 1000);
 
       let formattedInput = cleanText;
@@ -432,19 +462,19 @@
 
       const aiBubble = appendMessage("assistant", "...");
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), AI_CONFIG.timeoutMs);
+      const timer = setTimeout(() => controller.abort(), LIZON_ENGINE.timeoutMs);
 
       try {
         const contextMessages = fastMode
           ? [messages[0], ...messages.slice(-2)]
           : [messages[0], ...messages.slice(-6)];
 
-        const response = await fetch(AI_CONFIG.proxyUrl, {
+        const response = await fetch(LIZON_ENGINE.proxyUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify({
-            model: AI_CONFIG.defaultModel,
+            model: LIZON_ENGINE.defaultModel,
             fastMode: fastMode,
             messages: contextMessages
           })
@@ -474,14 +504,21 @@
         const totalSecs = ((Date.now() - startedAt) / 1000).toFixed(1);
         aiBubble.textContent = fullReply;
         messages.push({ role: "assistant", content: fullReply });
-        statusText.textContent = `تم الرد في ${totalSecs}s`;
+        statusText.textContent = `تم الرد عبر ليزون في ${totalSecs}s`;
       } catch (err) {
-        const msg =
-          err.name === "AbortError"
-            ? "انتهت مهلة الانتظار (35s)، السيرفر يستغرق وقتاً أطول من المعتاد؛ جرّب بعد قليل."
-            : `تعذر إتمام الطلب: ${err.message}`;
-        aiBubble.textContent = msg;
-        statusText.textContent = "حدث خطأ";
+        if (LIZON_ENGINE.useLocalFallback) {
+          const fallbackReply = buildLizonFallback(cleanText, currentMode);
+          aiBubble.textContent = fallbackReply;
+          messages.push({ role: "assistant", content: fallbackReply });
+          statusText.textContent = "رد فوري (محرك ليزون)";
+        } else {
+          const msg =
+            err.name === "AbortError"
+              ? "انتهت مهلة الانتظار، أعد المحاولة."
+              : `تعذر إتمام الطلب: ${err.message}`;
+          aiBubble.textContent = msg;
+          statusText.textContent = "حدث خطأ";
+        }
       } finally {
         clearInterval(elapsedInterval);
         clearTimeout(timer);
