@@ -6,448 +6,475 @@
 <title>Basidi.ai</title>
 <style>
   :root{
-    --bg:#0b0e14;
-    --panel:#121722;
-    --panel-2:#182030;
-    --line:rgba(255,255,255,.08);
-    --ink:#f1f5f9;
-    --sub:#94a3b8;
-    --brand:#38bdf8;
-    --brand-bg:rgba(56,189,248,.14);
-    --stop:#ef4444;
+    --bg:#0b0c10;
+    --surface:#14161f;
+    --surface-2:#1c1f2b;
+    --border:rgba(255,255,255,.08);
+    --text:#f3f4f6;
+    --muted:#9ca3af;
+    --accent:#4f7cff;
+    --accent-soft:rgba(79,124,255,.16);
+    --danger:#ef4444;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  html,body{
+    margin:0;padding:0;min-height:100vh;
+    background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
   body{display:flex;flex-direction:column}
 
-  .topbar{
+  /* شريط علوي هادئ على طراز Kimi */
+  .kimi-header{
     position:sticky;top:0;z-index:20;
-    background:rgba(11,14,20,.9);backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line);
-    padding:10px 14px;display:flex;flex-direction:column;gap:8px;
+    background:rgba(11,12,16,.84);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+    padding:10px 16px;
   }
-  .topbar-main{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .kimi-bar{
+    max-width:820px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  }
   .brand{display:flex;align-items:center;gap:9px}
-  .brand-mark{
-    width:32px;height:32px;border-radius:10px;
-    background:linear-gradient(135deg,#38bdf8,#818cf8);
-    color:#071019;font-weight:900;font-size:15px;
+  .logo-sq{
+    width:30px;height:30px;border-radius:9px;
+    background:var(--accent);color:#fff;font-weight:900;font-size:14px;
     display:grid;place-items:center;
   }
-  .brand-name{font-weight:800;font-size:16px}
-  .nav-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .badge{
+  .brand-txt{font-weight:800;font-size:15.5px}
+  .top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .status-chip{
     font-size:11.5px;padding:4px 10px;border-radius:999px;
-    background:var(--panel);border:1px solid var(--line);color:var(--sub);
-  }
-  .endpoint-bar{display:flex;gap:6px;flex-wrap:wrap}
-  .metrics-bar{
-    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-    font-size:11.5px;color:var(--sub);padding-top:2px;
+    background:var(--surface);border:1px solid var(--border);color:var(--muted);
   }
 
+  /* لوحة الإعدادات القابلة للطي */
+  .settings-drawer{
+    max-width:820px;margin:10px auto 0;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:14px;padding:12px;display:none;flex-direction:column;gap:8px;
+  }
+  .settings-drawer.open{display:flex}
+  .settings-grid{display:flex;gap:6px;flex-wrap:wrap}
+  .meta-line{font-size:11.5px;color:var(--muted)}
+
   input,textarea,button{
-    font-family:inherit;color:var(--ink);
-    border:1px solid var(--line);background:var(--panel);
+    font-family:inherit;color:var(--text);
+    background:var(--surface);border:1px solid var(--border);
     border-radius:12px;font-size:13px;
   }
   input{padding:8px 11px;flex:1;min-width:130px}
-  button{padding:8px 12px;background:var(--panel-2);font-weight:700;cursor:pointer;transition:.15s}
-  button:hover{filter:brightness(1.1)}
-  button.go{background:var(--brand);color:#06121d;border-color:transparent}
-  button.halt{background:var(--stop);color:#fff;border-color:transparent}
+  button{padding:7px 12px;background:var(--surface-2);font-weight:600;cursor:pointer;transition:.15s}
+  button:hover{border-color:rgba(255,255,255,.2)}
+  button.send-btn{background:var(--accent);color:#fff;border:none}
+  button.stop-btn{background:var(--danger);color:#fff;border:none}
 
-  /* بوابة الدخول بالبريد ونعم / لا */
-  .entry-gate{
+  /* بوابة البريد الإلكتروني ونعم / لا */
+  .gate-wrap{
     position:fixed;inset:0;z-index:50;
-    background:rgba(11,14,20,.92);backdrop-filter:blur(8px);
+    background:rgba(8,9,13,.85);backdrop-filter:blur(8px);
     display:none;align-items:center;justify-content:center;padding:16px;
   }
-  .entry-gate.show{display:flex}
-  .entry-card{
-    width:min(440px,100%);background:var(--panel);border:1px solid var(--line);
+  .gate-wrap.show{display:flex}
+  .gate-card{
+    width:min(420px,100%);background:var(--surface);border:1px solid var(--border);
     border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;
   }
-  .entry-title{font-size:15px;font-weight:800;line-height:1.6}
-  .entry-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .entry-err{font-size:12px;color:#fca5a5;min-height:16px}
+  .gate-q{font-size:14.5px;font-weight:700;line-height:1.65}
+  .gate-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gate-err{font-size:12px;color:#fca5a5;min-height:16px}
 
-  .stream{
-    flex:1;width:100%;max-width:820px;margin:0 auto;
-    padding:18px 14px 185px;display:flex;flex-direction:column;gap:14px;
+  /* ساحة المحادثة الوسطى */
+  .canvas-stream{
+    flex:1;width:100%;max-width:760px;margin:0 auto;
+    padding:24px 16px 185px;display:flex;flex-direction:column;gap:16px;
   }
-  .intro-box{
-    margin-top:10px;background:var(--panel);border:1px solid var(--line);
-    border-radius:18px;padding:18px;
+  .hero-kimi{
+    padding:16px 4px 8px;
   }
-  .intro-box h1{margin:0 0 6px;font-size:19px;font-weight:800}
-  .intro-box p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.65}
-  .ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
-  .idea-btn{
-    text-align:right;background:var(--panel);border:1px solid var(--line);
-    border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;font-weight:600;
+  .hero-kimi h1{margin:0 0 6px;font-size:22px;font-weight:800;letter-spacing:-.2px}
+  .hero-kimi p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+  .prompt-cards{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:10px;margin-top:16px;
   }
-  .idea-btn:hover{border-color:rgba(56,189,248,.45);background:var(--brand-bg)}
+  .p-card{
+    text-align:right;background:var(--surface);border:1px solid var(--border);
+    border-radius:14px;padding:13px 14px;font-size:13px;line-height:1.5;font-weight:500;
+  }
+  .p-card:hover{background:var(--surface-2);border-color:rgba(79,124,255,.45)}
 
-  .bubble{
-    padding:12px 15px;border-radius:16px;line-height:1.72;
+  .turn{
+    padding:13px 16px;border-radius:16px;line-height:1.75;
     font-size:14.5px;white-space:pre-wrap;word-break:break-word;
   }
-  .bubble.me{
-    align-self:flex-start;max-width:88%;
-    background:var(--brand-bg);border:1px solid rgba(56,189,248,.35);
+  .turn.me{
+    align-self:flex-start;max-width:86%;
+    background:var(--accent-soft);border:1px solid rgba(79,124,255,.35);
   }
-  .bubble.ai{align-self:stretch;background:var(--panel);border:1px solid var(--line)}
-  .ai-tag{font-size:11.5px;color:var(--brand);font-weight:800;margin-bottom:6px}
-  .files-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .file-chip{
-    font-size:12px;padding:4px 9px;border-radius:9px;
-    background:rgba(255,255,255,.06);border:1px solid var(--line);
+  .turn.bot{
+    align-self:stretch;background:var(--surface);border:1px solid var(--border);
   }
-  .out-card{
+  .bot-label{font-size:11.5px;font-weight:700;color:#93c5fd;margin-bottom:6px}
+  .att-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .att-badge{
+    font-size:12px;padding:3px 9px;border-radius:8px;
+    background:rgba(255,255,255,.06);border:1px solid var(--border);
+  }
+  .media-frame{
     margin-top:10px;padding:10px;border-radius:12px;
-    background:var(--panel-2);border:1px solid var(--line);
+    background:var(--surface-2);border:1px solid var(--border);
   }
-  .out-card img,.out-card video{max-width:100%;border-radius:10px;margin-top:6px;display:block}
-  .actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .tag-btn{padding:5px 10px;font-size:12px;border-radius:9px;background:var(--panel-2);color:var(--sub)}
+  .media-frame img,.media-frame video{max-width:100%;border-radius:10px;margin-top:6px;display:block}
+  .turn-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .tiny-btn{padding:4px 10px;font-size:12px;border-radius:8px;color:var(--muted)}
 
-  /* درج الأرشيف والتخزين السحابي */
-  .archive-overlay{
-    position:fixed;inset:0;background:rgba(0,0,0,.65);
+  /* درج الأرشيف */
+  .side-backdrop{
+    position:fixed;inset:0;background:rgba(0,0,0,.6);
     z-index:40;display:none;justify-content:flex-start;
   }
-  .archive-overlay.show{display:flex}
-  .archive-panel{
-    width:min(360px,90vw);height:100%;background:var(--panel);
-    border-left:1px solid var(--line);padding:16px;
+  .side-backdrop.show{display:flex}
+  .side-panel{
+    width:min(350px,90vw);height:100%;background:var(--surface);
+    border-left:1px solid var(--border);padding:16px;
     display:flex;flex-direction:column;gap:12px;overflow-y:auto;
   }
-  .archive-top{display:flex;justify-content:space-between;align-items:center}
-  .cloud-box{
-    background:var(--panel-2);border:1px solid var(--line);
+  .side-top{display:flex;justify-content:space-between;align-items:center}
+  .vault-cloud{
+    background:var(--surface-2);border:1px solid var(--border);
     border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;
   }
-  .saved-card{
-    background:var(--panel-2);border:1px solid var(--line);
+  .session-item{
+    background:var(--surface-2);border:1px solid var(--border);
     border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;
   }
-  .saved-title{font-size:13.5px;font-weight:700;cursor:pointer}
-  .saved-meta{font-size:11.5px;color:var(--sub)}
-  .saved-btns{display:flex;gap:6px;justify-content:flex-end}
+  .session-title{font-size:13.5px;font-weight:700;cursor:pointer}
+  .session-sub{font-size:11.5px;color:var(--muted)}
+  .session-btns{display:flex;gap:6px;justify-content:flex-end}
 
-  .dock{
+  /* شريط الإدخال السفلي بأسلوب Kimi */
+  .bottom-bar{
     position:fixed;bottom:0;left:0;right:0;z-index:15;
     background:linear-gradient(to top,var(--bg) 78%,transparent);
-    padding:8px 14px 12px;
+    padding:8px 16px 12px;
   }
-  .dock-inner{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:7px}
-  .picked-list{display:flex;gap:6px;flex-wrap:wrap}
-  .picked-item{
+  .bottom-wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:7px}
+  .picked-row{display:flex;gap:6px;flex-wrap:wrap}
+  .picked-tag{
     display:inline-flex;align-items:center;gap:6px;
-    background:var(--panel-2);border:1px solid var(--line);
-    border-radius:10px;padding:4px 9px;font-size:12px;
+    background:var(--surface-2);border:1px solid var(--border);
+    border-radius:9px;padding:4px 9px;font-size:12px;
   }
-  .picked-item button{padding:0 5px;background:transparent;color:#fca5a5;border:none}
+  .picked-tag button{padding:0 4px;background:transparent;border:none;color:#fca5a5}
 
-  .input-box{
-    background:var(--panel);border:1px solid var(--line);border-radius:18px;
-    padding:8px 10px;display:flex;gap:8px;align-items:flex-end;
-    box-shadow:0 12px 30px rgba(0,0,0,.45);
+  .composer-box{
+    background:var(--surface);border:1px solid rgba(255,255,255,.12);
+    border-radius:18px;padding:8px 10px;display:flex;gap:8px;align-items:flex-end;
+    box-shadow:0 12px 32px rgba(0,0,0,.5);
   }
-  .add-file-btn{
-    width:38px;height:38px;border-radius:12px;padding:0;
-    display:grid;place-items:center;font-size:20px;flex-shrink:0;
+  .plus-action{
+    width:36px;height:36px;border-radius:10px;padding:0;
+    display:grid;place-items:center;font-size:19px;flex-shrink:0;
   }
-  #boxInput{
+  #msgBox{
     flex:1;border:none;background:transparent;padding:6px 4px;
-    min-height:38px;max-height:120px;resize:none;font-size:14.5px;
+    min-height:36px;max-height:120px;resize:none;font-size:14.5px;
   }
-  #boxInput:focus,input:focus{outline:none}
-  #askBtn{border-radius:12px;padding:9px 15px;font-size:13.5px;flex-shrink:0}
+  #msgBox:focus,input:focus{outline:none}
+  #goBtn{border-radius:11px;padding:8px 14px;font-size:13.5px;flex-shrink:0}
 
-  .mini-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-  .mini-tool{
-    background:var(--panel);border:1px solid var(--line);border-radius:12px;
-    padding:7px 8px;font-size:12px;font-weight:700;text-align:center;
+  .three-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .tool-box{
+    background:var(--surface);border:1px solid var(--border);border-radius:11px;
+    padding:7px 8px;font-size:12px;font-weight:600;text-align:center;
   }
-  .mini-tool:hover{border-color:rgba(56,189,248,.45);background:var(--panel-2)}
+  .tool-box:hover{background:var(--surface-2);border-color:rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
-  <!-- خانة الدخول بالبريد الإلكتروني ونعم / لا -->
-  <div id="entryGate" class="entry-gate show">
-    <div class="entry-card">
-      <div class="entry-title">إذا أردت تسجيل محادثاتك والرجوع إليها أدخل بريدك الإلكتروني</div>
-      <input id="gateEmailInput" type="email" placeholder="البريد الإلكتروني"/>
-      <div class="entry-choices">
-        <button id="chooseYesBtn" class="go" type="button">نعم</button>
-        <button id="chooseNoBtn" type="button">لا</button>
+  <!-- نافذة البريد الإلكتروني ونعم / لا -->
+  <div id="gateWrap" class="gate-wrap show">
+    <div class="gate-card">
+      <div class="gate-q">إذا أردت تسجيل محادثاتك والرجوع إليها أدخل بريدك الإلكتروني</div>
+      <input id="gateMail" type="email" placeholder="البريد الإلكتروني"/>
+      <div class="gate-row">
+        <button id="yesChoice" class="send-btn" type="button">نعم</button>
+        <button id="noChoice" type="button">لا</button>
       </div>
-      <div id="gateError" class="entry-err"></div>
+      <div id="gateErr" class="gate-err"></div>
     </div>
   </div>
 
-  <header class="topbar">
-    <div class="topbar-main">
+  <header class="kimi-header">
+    <div class="kimi-bar">
       <div class="brand">
-        <div class="brand-mark">B</div>
-        <span class="brand-name">Basidi.ai</span>
+        <div class="logo-sq">B</div>
+        <span class="brand-txt">Basidi.ai</span>
       </div>
-      <div class="nav-group">
-        <button id="freshBtn" type="button">صفحة جديدة</button>
-        <button id="openArchiveBtn" type="button">الأرشيف</button>
-        <span id="stateBadge" class="badge">مستعد</span>
+      <div class="top-actions">
+        <button id="newChatBtn" type="button">صفحة جديدة</button>
+        <button id="archiveOpenBtn" type="button">الأرشيف</button>
+        <button id="localModeBtn" type="button">تشغيل داخل المتصفح</button>
+        <button id="toggleSettingsBtn" type="button">الإعدادات</button>
+        <span id="statusTag" class="status-chip">مستعد</span>
       </div>
     </div>
-    <div class="endpoint-bar">
-      <input id="apiUrl" type="text" placeholder="رابط نقطة الاتصال (Endpoint)"/>
-      <input id="modelName" type="text" placeholder="اسم النموذج"/>
-      <button id="checkBtn" type="button">فحص</button>
-      <button id="wipeBtn" type="button">مسح</button>
-    </div>
-    <div class="metrics-bar">
-      <span id="metricsInfo">الزمن: — | الطول: — حرف</span>
+
+    <div id="settingsDrawer" class="settings-drawer">
+      <div class="settings-grid">
+        <input id="endpointField" type="text" placeholder="رابط نقطة الاتصال (Endpoint)"/>
+        <input id="modelField" type="text" placeholder="اسم النموذج"/>
+        <input id="keyField" type="password" placeholder="مفتاح الوصول / API Key"/>
+        <button id="checkConnBtn" type="button">فحص</button>
+        <button id="clearChatBtn" type="button">مسح</button>
+      </div>
+      <div id="perfLine" class="meta-line">الزمن: — | الطول: — حرف</div>
     </div>
   </header>
 
-  <main id="stream" class="stream"></main>
+  <main id="canvasStream" class="canvas-stream"></main>
 
-  <!-- الأرشيف المرتبط بالتخزين السحابي الخارجي -->
-  <div id="archiveOverlay" class="archive-overlay">
-    <aside class="archive-panel">
-      <div class="archive-top">
+  <div id="sideBackdrop" class="side-backdrop">
+    <aside class="side-panel">
+      <div class="side-top">
         <strong>الأرشيف</strong>
-        <button id="closeArchiveBtn" type="button">إغلاق</button>
+        <button id="sideCloseBtn" type="button">إغلاق</button>
       </div>
-      <div id="cloudStorageBox" class="cloud-box" style="display:none">
-        <div id="activeCloudEmail" class="saved-meta"></div>
-        <input id="cloudStorageUrl" type="url" placeholder="رابط موقع التخزين السحابي"/>
+      <div id="vaultCloud" class="vault-cloud" style="display:none">
+        <div id="vaultMailText" class="session-sub"></div>
+        <input id="vaultUrlField" type="url" placeholder="رابط موقع التخزين السحابي"/>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button id="saveCloudNowBtn" class="go" type="button">تسجيل في التخزين السحابي</button>
-          <button id="pullCloudBtn" type="button">استرجاع المحادثات السابقة</button>
+          <button id="cloudSaveBtn" class="send-btn" type="button">تسجيل في السحابة</button>
+          <button id="cloudPullBtn" type="button">استرجاع المحادثات السابقة</button>
         </div>
       </div>
-      <div id="archiveItems" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="sessionList" style="display:flex;flex-direction:column;gap:8px"></div>
     </aside>
   </div>
 
-  <footer class="dock">
-    <div class="dock-inner">
-      <div id="pickedList" class="picked-list"></div>
-      <div class="input-box">
-        <input id="filePicker" type="file" multiple style="display:none"/>
-        <button id="addFileBtn" class="add-file-btn" type="button" title="إضافة ملف">+</button>
-        <textarea id="boxInput" rows="1" placeholder="اكتب رسالتك هنا..."></textarea>
-        <button id="askBtn" class="go" type="button">إرسال</button>
+  <footer class="bottom-bar">
+    <div class="bottom-wrap">
+      <div id="pickedRow" class="picked-row"></div>
+      <div class="composer-box">
+        <input id="fileBox" type="file" multiple style="display:none"/>
+        <button id="plusPickBtn" class="plus-action" type="button" title="إرفاق ملف">+</button>
+        <textarea id="msgBox" rows="1" placeholder="اسأل Basidi.ai..."></textarea>
+        <button id="goBtn" class="send-btn" type="button">إرسال</button>
       </div>
-      <div class="mini-tools">
-        <button id="voiceTool" class="mini-tool" type="button">تحويل الكتابة لصوت</button>
-        <button id="imageTool" class="mini-tool" type="button">تحويل النص لصورة</button>
-        <button id="videoTool" class="mini-tool" type="button">تحويل النص لفيديو</button>
+      <div class="three-boxes">
+        <button id="boxVoice" class="tool-box" type="button">تحويل الكتابة لصوت</button>
+        <button id="boxImage" class="tool-box" type="button">تحويل النص لصورة</button>
+        <button id="boxVideo" class="tool-box" type="button">تحويل النص لفيديو</button>
       </div>
     </div>
   </footer>
 
-<script>
-const streamEl = document.getElementById("stream");
-const boxInputEl = document.getElementById("boxInput");
-const askBtnEl = document.getElementById("askBtn");
-const wipeBtnEl = document.getElementById("wipeBtn");
-const checkBtnEl = document.getElementById("checkBtn");
-const freshBtnEl = document.getElementById("freshBtn");
-const openArchiveBtnEl = document.getElementById("openArchiveBtn");
-const closeArchiveBtnEl = document.getElementById("closeArchiveBtn");
-const archiveOverlayEl = document.getElementById("archiveOverlay");
-const archiveItemsEl = document.getElementById("archiveItems");
-const apiUrlEl = document.getElementById("apiUrl");
-const modelNameEl = document.getElementById("modelName");
-const stateBadgeEl = document.getElementById("stateBadge");
-const metricsInfoEl = document.getElementById("metricsInfo");
-const addFileBtnEl = document.getElementById("addFileBtn");
-const filePickerEl = document.getElementById("filePicker");
-const pickedListEl = document.getElementById("pickedList");
-const voiceToolEl = document.getElementById("voiceTool");
-const imageToolEl = document.getElementById("imageTool");
-const videoToolEl = document.getElementById("videoTool");
+<script type="module">
+const canvasStreamEl = document.getElementById("canvasStream");
+const msgBoxEl = document.getElementById("msgBox");
+const goBtnEl = document.getElementById("goBtn");
+const clearChatBtnEl = document.getElementById("clearChatBtn");
+const checkConnBtnEl = document.getElementById("checkConnBtn");
+const newChatBtnEl = document.getElementById("newChatBtn");
+const archiveOpenBtnEl = document.getElementById("archiveOpenBtn");
+const localModeBtnEl = document.getElementById("localModeBtn");
+const toggleSettingsBtnEl = document.getElementById("toggleSettingsBtn");
+const settingsDrawerEl = document.getElementById("settingsDrawer");
+const sideCloseBtnEl = document.getElementById("sideCloseBtn");
+const sideBackdropEl = document.getElementById("sideBackdrop");
+const sessionListEl = document.getElementById("sessionList");
+const endpointFieldEl = document.getElementById("endpointField");
+const modelFieldEl = document.getElementById("modelField");
+const keyFieldEl = document.getElementById("keyField");
+const statusTagEl = document.getElementById("statusTag");
+const perfLineEl = document.getElementById("perfLine");
+const plusPickBtnEl = document.getElementById("plusPickBtn");
+const fileBoxEl = document.getElementById("fileBox");
+const pickedRowEl = document.getElementById("pickedRow");
+const boxVoiceEl = document.getElementById("boxVoice");
+const boxImageEl = document.getElementById("boxImage");
+const boxVideoEl = document.getElementById("boxVideo");
 
-const entryGateEl = document.getElementById("entryGate");
-const gateEmailInputEl = document.getElementById("gateEmailInput");
-const chooseYesBtnEl = document.getElementById("chooseYesBtn");
-const chooseNoBtnEl = document.getElementById("chooseNoBtn");
-const gateErrorEl = document.getElementById("gateError");
-const cloudStorageBoxEl = document.getElementById("cloudStorageBox");
-const activeCloudEmailEl = document.getElementById("activeCloudEmail");
-const cloudStorageUrlEl = document.getElementById("cloudStorageUrl");
-const saveCloudNowBtnEl = document.getElementById("saveCloudNowBtn");
-const pullCloudBtnEl = document.getElementById("pullCloudBtn");
+const gateWrapEl = document.getElementById("gateWrap");
+const gateMailEl = document.getElementById("gateMail");
+const yesChoiceEl = document.getElementById("yesChoice");
+const noChoiceEl = document.getElementById("noChoice");
+const gateErrEl = document.getElementById("gateErr");
+const vaultCloudEl = document.getElementById("vaultCloud");
+const vaultMailTextEl = document.getElementById("vaultMailText");
+const vaultUrlFieldEl = document.getElementById("vaultUrlField");
+const cloudSaveBtnEl = document.getElementById("cloudSaveBtn");
+const cloudPullBtnEl = document.getElementById("cloudPullBtn");
 
 const KEYS = {
-  url: "basidi_v3_url",
-  model: "basidi_v3_model",
-  thread: "basidi_v3_thread",
-  vault: "basidi_v3_vault",
-  saveMode: "basidi_v3_save_mode",
-  email: "basidi_v3_email",
-  cloudUrl: "basidi_v3_cloud_url"
+  url: "basidi_kimi_url",
+  model: "basidi_kimi_model",
+  key: "basidi_kimi_key",
+  thread: "basidi_kimi_thread",
+  vault: "basidi_kimi_vault",
+  saveMode: "basidi_kimi_save_mode",
+  email: "basidi_kimi_email",
+  cloudUrl: "basidi_kimi_cloud_url"
 };
 
-apiUrlEl.value = localStorage.getItem(KEYS.url) || "";
-modelNameEl.value = localStorage.getItem(KEYS.model) || "";
-gateEmailInputEl.value = localStorage.getItem(KEYS.email) || "";
-cloudStorageUrlEl.value = localStorage.getItem(KEYS.cloudUrl) || "";
+endpointFieldEl.value = localStorage.getItem(KEYS.url) || "";
+modelFieldEl.value = localStorage.getItem(KEYS.model) || "";
+keyFieldEl.value = localStorage.getItem(KEYS.key) || "";
+gateMailEl.value = localStorage.getItem(KEYS.email) || "";
+vaultUrlFieldEl.value = localStorage.getItem(KEYS.cloudUrl) || "";
 
-let saveEnabled = localStorage.getItem(KEYS.saveMode) === "yes";
-let subscriberEmail = localStorage.getItem(KEYS.email) || "";
-let thread = saveEnabled ? JSON.parse(localStorage.getItem(KEYS.thread) || "[]") : [];
-let vault = saveEnabled ? JSON.parse(localStorage.getItem(KEYS.vault) || "[]") : [];
-let pickedFiles = [];
-let activeReq = null;
-let streamingNow = false;
+let keepHistory = localStorage.getItem(KEYS.saveMode) === "yes";
+let currentMail = localStorage.getItem(KEYS.email) || "";
+let thread = keepHistory ? JSON.parse(localStorage.getItem(KEYS.thread) || "[]") : [];
+let vault = keepHistory ? JSON.parse(localStorage.getItem(KEYS.vault) || "[]") : [];
+let filesQueue = [];
+let abortCtrl = null;
+let generating = false;
+let webEngine = null;
+let browserRunActive = false;
 
-const promptIdeas = [
+const cards = [
   "رتّب لي هذه الفكرة في نقاط واضحة",
   "اشرح لي الموضوع ببساطة ووضوح",
   "لخّص لي النص التالي في جمل قصيرة",
   "اقترح خطوات عملية للبدء"
 ];
 
-function syncCloudPanelVisibility(){
-  if(saveEnabled && subscriberEmail){
-    cloudStorageBoxEl.style.display = "flex";
-    activeCloudEmailEl.textContent = `البريد: ${subscriberEmail}`;
+toggleSettingsBtnEl.addEventListener("click", () => {
+  settingsDrawerEl.classList.toggle("open");
+});
+
+function getHeaders(){
+  const h = { "Content-Type": "application/json" };
+  const k = keyFieldEl.value.trim();
+  if(k) h["Authorization"] = `Bearer ${k}`;
+  return h;
+}
+
+function refreshVaultBox(){
+  if(keepHistory && currentMail){
+    vaultCloudEl.style.display = "flex";
+    vaultMailTextEl.textContent = `البريد: ${currentMail}`;
   }else{
-    cloudStorageBoxEl.style.display = "none";
-    activeCloudEmailEl.textContent = "";
+    vaultCloudEl.style.display = "none";
+    vaultMailTextEl.textContent = "";
   }
 }
 
-chooseYesBtnEl.addEventListener("click", () => {
-  const email = gateEmailInputEl.value.trim();
-  if(!email || !email.includes("@")){
-    gateErrorEl.textContent = "أدخل بريداً إلكترونياً صحيحاً أولاً.";
+yesChoiceEl.addEventListener("click", () => {
+  const m = gateMailEl.value.trim();
+  if(!m || !m.includes("@")){
+    gateErrEl.textContent = "أدخل بريداً إلكترونياً صحيحاً أولاً.";
     return;
   }
-  gateErrorEl.textContent = "";
-  subscriberEmail = email;
-  saveEnabled = true;
-  localStorage.setItem(KEYS.email, subscriberEmail);
+  gateErrEl.textContent = "";
+  currentMail = m;
+  keepHistory = true;
+  localStorage.setItem(KEYS.email, currentMail);
   localStorage.setItem(KEYS.saveMode, "yes");
-  entryGateEl.classList.remove("show");
-  syncCloudPanelVisibility();
-  renderStream();
-  renderVault();
-  archiveOverlayEl.classList.add("show");
-  setState("تسجيل سحابي مفعل");
+  gateWrapEl.classList.remove("show");
+  refreshVaultBox();
+  renderTurns();
+  renderSessions();
+  sideBackdropEl.classList.add("show");
+  setStatus("تسجيل سحابي مفعل");
 });
 
-chooseNoBtnEl.addEventListener("click", () => {
-  gateErrorEl.textContent = "";
-  saveEnabled = false;
+noChoiceEl.addEventListener("click", () => {
+  gateErrEl.textContent = "";
+  keepHistory = false;
   localStorage.setItem(KEYS.saveMode, "no");
   localStorage.removeItem(KEYS.thread);
   localStorage.removeItem(KEYS.vault);
   thread = [];
   vault = [];
-  entryGateEl.classList.remove("show");
-  syncCloudPanelVisibility();
-  renderStream();
-  setState("دون تسجيل");
+  gateWrapEl.classList.remove("show");
+  refreshVaultBox();
+  renderTurns();
+  setStatus("دون تسجيل");
 });
 
-async function saveToCloudStorage(){
-  if(!saveEnabled || !subscriberEmail) return;
-  const cUrl = cloudStorageUrlEl.value.trim();
-  localStorage.setItem(KEYS.cloudUrl, cUrl);
-  if(!cUrl){
-    setState("أدخل رابط التخزين السحابي", true);
-    return;
-  }
-  setState("جاري التسجيل السحابي...");
+async function saveCloud(){
+  if(!keepHistory || !currentMail) return;
+  const u = vaultUrlFieldEl.value.trim();
+  localStorage.setItem(KEYS.cloudUrl, u);
+  if(!u){ setStatus("أدخل رابط التخزين السحابي", true); return; }
+  setStatus("جاري التسجيل...");
   try{
-    const res = await fetch(cUrl, {
+    const r = await fetch(u, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: subscriberEmail,
-        thread,
-        vault
-      })
+      body: JSON.stringify({ email: currentMail, thread, vault })
     });
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    setState("تم التسجيل في السحابة");
-  }catch(e){
-    setState("تعذر التسجيل السحابي", true);
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    setStatus("تم التسجيل في السحابة");
+  }catch{
+    setStatus("تعذر التسجيل السحابي", true);
   }
 }
 
-async function pullPreviousFromCloud(){
-  if(!saveEnabled || !subscriberEmail) return;
-  const cUrl = cloudStorageUrlEl.value.trim();
-  localStorage.setItem(KEYS.cloudUrl, cUrl);
-  if(!cUrl){
-    setState("أدخل رابط التخزين السحابي", true);
-    return;
-  }
-  setState("جاري الاسترجاع...");
+async function pullCloud(){
+  if(!keepHistory || !currentMail) return;
+  const u = vaultUrlFieldEl.value.trim();
+  localStorage.setItem(KEYS.cloudUrl, u);
+  if(!u){ setStatus("أدخل رابط التخزين السحابي", true); return; }
+  setStatus("جاري الاسترجاع...");
   try{
-    const sep = cUrl.includes("?") ? "&" : "?";
-    const res = await fetch(`${cUrl}${sep}email=${encodeURIComponent(subscriberEmail)}`);
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    const list = Array.isArray(data) ? data : (data.vault || data.sessions || []);
-    if(Array.isArray(list) && list.length){
-      vault = list;
+    const sep = u.includes("?") ? "&" : "?";
+    const r = await fetch(`${u}${sep}email=${encodeURIComponent(currentMail)}`);
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const arr = Array.isArray(d) ? d : (d.vault || d.sessions || []);
+    if(Array.isArray(arr) && arr.length){
+      vault = arr;
       localStorage.setItem(KEYS.vault, JSON.stringify(vault));
-      renderVault();
-      setState("تم استرجاع المحادثات");
+      renderSessions();
+      setStatus("تم استرجاع المحادثات");
     }else{
-      setState("لا توجد محادثات سابقة");
+      setStatus("لا توجد محادثات سابقة");
     }
-  }catch(e){
-    setState("تعذر الاسترجاع", true);
+  }catch{
+    setStatus("تعذر الاسترجاع", true);
   }
 }
 
-saveCloudNowBtnEl.addEventListener("click", saveToCloudStorage);
-pullCloudBtnEl.addEventListener("click", pullPreviousFromCloud);
-cloudStorageUrlEl.addEventListener("change", () => {
-  localStorage.setItem(KEYS.cloudUrl, cloudStorageUrlEl.value.trim());
-});
+cloudSaveBtnEl.addEventListener("click", saveCloud);
+cloudPullBtnEl.addEventListener("click", pullCloud);
+vaultUrlFieldEl.addEventListener("change", () => localStorage.setItem(KEYS.cloudUrl, vaultUrlFieldEl.value.trim()));
 
-function setState(label, isErr = false){
-  stateBadgeEl.textContent = label;
-  stateBadgeEl.style.borderColor = isErr ? "rgba(239,68,68,.55)" : "var(--line)";
-  stateBadgeEl.style.color = isErr ? "#fca5a5" : "var(--sub)";
+function setStatus(txt, err = false){
+  statusTagEl.textContent = txt;
+  statusTagEl.style.borderColor = err ? "rgba(239,68,68,.55)" : "var(--border)";
+  statusTagEl.style.color = err ? "#fca5a5" : "var(--muted)";
 }
 
-function updateMetrics(sec, chars){
-  metricsInfoEl.textContent = `الزمن: ${sec ? sec.toFixed(1) + " ث" : "—"} | الطول: ${chars ?? "—"} حرف`;
+function setPerf(sec, chars){
+  perfLineEl.textContent = `الزمن: ${sec ? sec.toFixed(1) + " ث" : "—"} | الطول: ${chars ?? "—"} حرف`;
 }
 
-function saveConfig(){
-  localStorage.setItem(KEYS.url, apiUrlEl.value.trim());
-  localStorage.setItem(KEYS.model, modelNameEl.value.trim());
+function saveSettings(){
+  localStorage.setItem(KEYS.url, endpointFieldEl.value.trim());
+  localStorage.setItem(KEYS.model, modelFieldEl.value.trim());
+  localStorage.setItem(KEYS.key, keyFieldEl.value.trim());
 }
 
 function saveThread(){
-  if(!saveEnabled) return;
-  localStorage.setItem(KEYS.thread, JSON.stringify(thread));
+  if(keepHistory) localStorage.setItem(KEYS.thread, JSON.stringify(thread));
 }
 
 function saveVault(){
-  if(!saveEnabled) return;
-  localStorage.setItem(KEYS.vault, JSON.stringify(vault));
+  if(keepHistory) localStorage.setItem(KEYS.vault, JSON.stringify(vault));
 }
 
-function archiveThreadIfNeeded(){
-  if(!saveEnabled || !thread.length) return;
-  const firstPrompt = thread.find(m => m.role === "user")?.content || "محادثة";
-  const title = firstPrompt.slice(0, 40);
-  if(!vault.some(entry => JSON.stringify(entry.messages) === JSON.stringify(thread))){
+function stashCurrent(){
+  if(!keepHistory || !thread.length) return;
+  const first = thread.find(m => m.role === "user")?.content || "محادثة";
+  const title = first.slice(0, 40);
+  if(!vault.some(v => JSON.stringify(v.messages) === JSON.stringify(thread))){
     vault.unshift({
       id: Date.now(),
-      email: subscriberEmail,
+      email: currentMail,
       title,
       savedAt: new Date().toLocaleString("ar"),
       messages: JSON.parse(JSON.stringify(thread))
@@ -456,192 +483,169 @@ function archiveThreadIfNeeded(){
   }
 }
 
-function renderVault(){
-  archiveItemsEl.innerHTML = "";
-  if(!saveEnabled){
-    archiveItemsEl.innerHTML = `<div class="saved-meta">تم اختيار الدخول دون تسجيل المحادثات.</div>`;
+function renderSessions(){
+  sessionListEl.innerHTML = "";
+  if(!keepHistory){
+    sessionListEl.innerHTML = `<div class="session-sub">الدخول دون تسجيل المحادثات.</div>`;
     return;
   }
   if(!vault.length){
-    archiveItemsEl.innerHTML = `<div class="saved-meta">الأرشيف فارغ حالياً.</div>`;
+    sessionListEl.innerHTML = `<div class="session-sub">الأرشيف فارغ حالياً.</div>`;
     return;
   }
-  vault.forEach((entry, idx) => {
-    const card = document.createElement("div");
-    card.className = "saved-card";
+  vault.forEach((item, idx) => {
+    const box = document.createElement("div");
+    box.className = "session-item";
 
-    const title = document.createElement("div");
-    title.className = "saved-title";
-    title.textContent = entry.title;
+    const t = document.createElement("div");
+    t.className = "session-title";
+    t.textContent = item.title;
 
-    const loadEntry = () => {
-      archiveThreadIfNeeded();
-      thread = JSON.parse(JSON.stringify(entry.messages));
+    const openSession = () => {
+      stashCurrent();
+      thread = JSON.parse(JSON.stringify(item.messages));
       saveThread();
-      renderStream();
-      archiveOverlayEl.classList.remove("show");
-      setState("تم الاسترجاع");
+      renderTurns();
+      sideBackdropEl.classList.remove("show");
+      setStatus("تم الاسترجاع");
     };
-    title.onclick = loadEntry;
+    t.onclick = openSession;
 
-    const meta = document.createElement("div");
-    meta.className = "saved-meta";
-    meta.textContent = `${entry.savedAt} • ${entry.messages.length} رسائل`;
+    const sub = document.createElement("div");
+    sub.className = "session-sub";
+    sub.textContent = `${item.savedAt} • ${item.messages.length} رسائل`;
 
     const btns = document.createElement("div");
-    btns.className = "saved-btns";
+    btns.className = "session-btns";
 
-    const openBtn = document.createElement("button");
-    openBtn.className = "tag-btn";
-    openBtn.textContent = "فتح";
-    openBtn.onclick = loadEntry;
+    const ob = document.createElement("button");
+    ob.className = "tiny-btn";
+    ob.textContent = "فتح";
+    ob.onclick = openSession;
 
-    const delBtn = document.createElement("button");
-    delBtn.className = "tag-btn";
-    delBtn.textContent = "حذف";
-    delBtn.onclick = () => {
+    const db = document.createElement("button");
+    db.className = "tiny-btn";
+    db.textContent = "حذف";
+    db.onclick = () => {
       vault.splice(idx, 1);
       saveVault();
-      renderVault();
+      renderSessions();
     };
 
-    btns.append(openBtn, delBtn);
-    card.append(title, meta, btns);
-    archiveItemsEl.appendChild(card);
+    btns.append(ob, db);
+    box.append(t, sub, btns);
+    sessionListEl.appendChild(box);
   });
 }
 
-apiUrlEl.addEventListener("change", saveConfig);
-modelNameEl.addEventListener("change", saveConfig);
+endpointFieldEl.addEventListener("change", saveSettings);
+modelFieldEl.addEventListener("change", saveSettings);
+keyFieldEl.addEventListener("change", saveSettings);
 
-addFileBtnEl.addEventListener("click", () => filePickerEl.click());
-filePickerEl.addEventListener("change", () => {
-  Array.from(filePickerEl.files || []).forEach(file => {
-    pickedFiles.push({
-      name: file.name,
-      type: file.type || "ملف",
-      kb: Math.max(1, Math.round(file.size / 1024))
-    });
+plusPickBtnEl.addEventListener("click", () => fileBoxEl.click());
+fileBoxEl.addEventListener("change", () => {
+  Array.from(fileBoxEl.files || []).forEach(f => {
+    filesQueue.push({ name: f.name, type: f.type || "ملف", kb: Math.max(1, Math.round(f.size / 1024)) });
   });
-  filePickerEl.value = "";
+  fileBoxEl.value = "";
   renderPicked();
 });
 
 function renderPicked(){
-  pickedListEl.innerHTML = "";
-  pickedFiles.forEach((f, i) => {
-    const chip = document.createElement("div");
-    chip.className = "picked-item";
-    chip.innerHTML = `<span>${f.name} (${f.kb} KB)</span>`;
-    const del = document.createElement("button");
-    del.type = "button";
-    del.textContent = "×";
-    del.onclick = () => { pickedFiles.splice(i, 1); renderPicked(); };
-    chip.appendChild(del);
-    pickedListEl.appendChild(chip);
+  pickedRowEl.innerHTML = "";
+  filesQueue.forEach((f, i) => {
+    const tag = document.createElement("div");
+    tag.className = "picked-tag";
+    tag.innerHTML = `<span>${f.name} (${f.kb} KB)</span>`;
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.textContent = "×";
+    rm.onclick = () => { filesQueue.splice(i, 1); renderPicked(); };
+    tag.appendChild(rm);
+    pickedRowEl.appendChild(tag);
   });
 }
 
-function runVoice(customText){
-  const txt = (customText || boxInputEl.value.trim() || [...thread].reverse().find(m => m.role === "assistant")?.content || "").trim();
-  if(!txt){ setState("لا يوجد نص للصوت", true); return; }
-  if(!("speechSynthesis" in window)){ setState("الصوت غير مدعوم", true); return; }
+function speakNow(custom){
+  const txt = (custom || msgBoxEl.value.trim() || [...thread].reverse().find(m => m.role === "assistant")?.content || "").trim();
+  if(!txt){ setStatus("لا يوجد نص للصوت", true); return; }
+  if(!("speechSynthesis" in window)){ setStatus("الصوت غير مدعوم", true); return; }
   if(window.speechSynthesis.speaking){
     window.speechSynthesis.cancel();
-    setState("أُوقف الصوت");
+    setStatus("أُوقف الصوت");
     return;
   }
-  const utt = new SpeechSynthesisUtterance(txt);
-  utt.lang = /[\u0600-\u06FF]/.test(txt) ? "ar-SA" : "en-US";
-  utt.onstart = () => setState("ينطق النص...");
-  utt.onend = () => setState("مستعد");
-  window.speechSynthesis.speak(utt);
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = /[\u0600-\u06FF]/.test(txt) ? "ar-SA" : "en-US";
+  u.onstart = () => setStatus("ينطق النص...");
+  u.onend = () => setStatus("مستعد");
+  window.speechSynthesis.speak(u);
 }
 
-function runImage(customText){
-  const txt = (customText || boxInputEl.value.trim() || "Basidi.ai").trim();
-  if(!thread.length) streamEl.innerHTML = "";
-
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1024;
-  const ctx = canvas.getContext("2d");
-
-  const bgGrad = ctx.createLinearGradient(0, 0, 1024, 1024);
-  bgGrad.addColorStop(0, "#090d16");
-  bgGrad.addColorStop(1, "#172554");
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, 1024, 1024);
-
-  ctx.fillStyle = "#38bdf8";
+function createCardImg(custom){
+  const txt = (custom || msgBoxEl.value.trim() || "Basidi.ai").trim();
+  if(!thread.length) canvasStreamEl.innerHTML = "";
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 1024;
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0,0,1024,1024);
+  g.addColorStop(0, "#0b0c10");
+  g.addColorStop(1, "#1e293b");
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,1024,1024);
+  ctx.fillStyle = "#60a5fa";
   ctx.font = "bold 34px system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.fillText("Basidi.ai", 512, 140);
-
   ctx.fillStyle = "#f8fafc";
   ctx.font = "bold 42px system-ui, sans-serif";
   ctx.fillText(txt.slice(0, 72), 512, 512);
-
-  const imgUrl = canvas.toDataURL("image/png");
-  const { bubble } = appendBubble("assistant", "بطاقة نصية مولّدة:", false);
-  const card = document.createElement("div");
-  card.className = "out-card";
+  const url = c.toDataURL("image/png");
+  const { turn } = addTurn("assistant", "بطاقة نصية مولّدة:", false);
+  const frame = document.createElement("div");
+  frame.className = "media-frame";
   const img = document.createElement("img");
-  img.src = imgUrl;
-  const saveLink = document.createElement("a");
-  saveLink.href = imgUrl;
-  saveLink.download = "basidi-card.png";
-  saveLink.textContent = "حفظ الصورة";
-  saveLink.style.cssText = "display:inline-block;margin-top:8px;color:#38bdf8;font-size:13px";
-  card.append(img, saveLink);
-  bubble.appendChild(card);
-  setState("تم توليد الصورة");
+  img.src = url;
+  const dl = document.createElement("a");
+  dl.href = url; dl.download = "basidi-card.png"; dl.textContent = "حفظ الصورة";
+  dl.style.cssText = "display:inline-block;margin-top:8px;color:#60a5fa;font-size:13px";
+  frame.append(img, dl);
+  turn.appendChild(frame);
+  setStatus("تم توليد الصورة");
 }
 
-function runVideo(customText){
-  const txt = (customText || boxInputEl.value.trim() || "Basidi.ai").trim();
-  if(!thread.length) streamEl.innerHTML = "";
-
-  const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 640;
-  const ctx = canvas.getContext("2d");
-
-  const { bubble } = appendBubble("assistant", "مقطع فيديو نصي:", false);
-  const card = document.createElement("div");
-  card.className = "out-card";
-
-  if(typeof MediaRecorder !== "undefined" && canvas.captureStream){
-    setState("يولّد الفيديو...");
-    const rec = new MediaRecorder(canvas.captureStream(24));
+function createClipVid(custom){
+  const txt = (custom || msgBoxEl.value.trim() || "Basidi.ai").trim();
+  if(!thread.length) canvasStreamEl.innerHTML = "";
+  const c = document.createElement("canvas");
+  c.width = 640; c.height = 640;
+  const ctx = c.getContext("2d");
+  const { turn } = addTurn("assistant", "مقطع فيديو نصي:", false);
+  const frame = document.createElement("div");
+  frame.className = "media-frame";
+  if(typeof MediaRecorder !== "undefined" && c.captureStream){
+    setStatus("يولّد الفيديو...");
+    const rec = new MediaRecorder(c.captureStream(24));
     const chunks = [];
     rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
     rec.onstop = () => {
       const blob = new Blob(chunks, { type: "video/webm" });
-      const vidUrl = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
       const vid = document.createElement("video");
-      vid.src = vidUrl;
-      vid.controls = true;
-      vid.autoplay = true;
-      vid.loop = true;
-
-      const saveLink = document.createElement("a");
-      saveLink.href = vidUrl;
-      saveLink.download = "basidi-clip.webm";
-      saveLink.textContent = "حفظ الفيديو";
-      saveLink.style.cssText = "display:inline-block;margin-top:8px;color:#38bdf8;font-size:13px";
-
-      card.innerHTML = "";
-      card.append(vid, saveLink);
-      setState("تم توليد الفيديو");
+      vid.src = url; vid.controls = true; vid.autoplay = true; vid.loop = true;
+      const dl = document.createElement("a");
+      dl.href = url; dl.download = "basidi-clip.webm"; dl.textContent = "حفظ الفيديو";
+      dl.style.cssText = "display:inline-block;margin-top:8px;color:#60a5fa;font-size:13px";
+      frame.innerHTML = "";
+      frame.append(vid, dl);
+      setStatus("تم توليد الفيديو");
     };
-
     rec.start();
     let step = 0;
     const timer = setInterval(() => {
       step++;
-      ctx.fillStyle = `hsl(${(step * 7) % 360}, 60%, 15%)`;
-      ctx.fillRect(0, 0, 640, 640);
+      ctx.fillStyle = `hsl(${(step * 7) % 360}, 50%, 15%)`;
+      ctx.fillRect(0,0,640,640);
       ctx.fillStyle = "#fff";
       ctx.font = "bold 30px system-ui, sans-serif";
       ctx.textAlign = "center";
@@ -649,20 +653,19 @@ function runVideo(customText){
       if(step >= 50){ clearInterval(timer); rec.stop(); }
     }, 40);
   }else{
-    card.textContent = "المتصفح لا يدعم تسجيل الفيديو المباشر.";
+    frame.textContent = "المتصفح لا يدعم تسجيل الفيديو المباشر.";
   }
-
-  bubble.appendChild(card);
+  turn.appendChild(frame);
 }
 
-function makeCopyBtn(getSourceText){
+function buildCopy(getVal){
   const b = document.createElement("button");
   b.type = "button";
-  b.className = "tag-btn";
+  b.className = "tiny-btn";
   b.textContent = "نسخ";
   b.onclick = async () => {
     try{
-      await navigator.clipboard.writeText(getSourceText());
+      await navigator.clipboard.writeText(getVal());
       b.textContent = "نُسخ";
       setTimeout(() => { b.textContent = "نسخ"; }, 1200);
     }catch{ b.textContent = "تعذر"; }
@@ -670,252 +673,284 @@ function makeCopyBtn(getSourceText){
   return b;
 }
 
-function appendBubble(role, text, withBtns = true, files = []){
-  const bubble = document.createElement("div");
-  bubble.className = "bubble " + (role === "user" ? "me" : "ai");
-
+function addTurn(role, text, withTools = true, files = []){
+  const turn = document.createElement("div");
+  turn.className = "turn " + (role === "user" ? "me" : "bot");
   if(role === "assistant"){
-    const tag = document.createElement("div");
-    tag.className = "ai-tag";
-    tag.textContent = "Basidi.ai";
-    bubble.appendChild(tag);
+    const lbl = document.createElement("div");
+    lbl.className = "bot-label";
+    lbl.textContent = "Basidi.ai";
+    turn.appendChild(lbl);
   }
-
-  const content = document.createElement("div");
-  content.textContent = text;
-  bubble.appendChild(content);
+  const body = document.createElement("div");
+  body.textContent = text;
+  turn.appendChild(body);
 
   if(files.length){
     const row = document.createElement("div");
-    row.className = "files-row";
+    row.className = "att-list";
     files.forEach(f => {
-      const chip = document.createElement("span");
-      chip.className = "file-chip";
-      chip.textContent = `${f.name} (${f.kb || 1} KB)`;
-      row.appendChild(chip);
+      const sp = document.createElement("span");
+      sp.className = "att-badge";
+      sp.textContent = `${f.name} (${f.kb || 1} KB)`;
+      row.appendChild(sp);
     });
-    bubble.appendChild(row);
+    turn.appendChild(row);
   }
 
-  if(role === "assistant" && withBtns && text && text !== "..."){
-    const row = document.createElement("div");
-    row.className = "actions-row";
-    row.appendChild(makeCopyBtn(() => content.textContent));
-
-    const speakBtn = document.createElement("button");
-    speakBtn.type = "button";
-    speakBtn.className = "tag-btn";
-    speakBtn.textContent = "صوت";
-    speakBtn.onclick = () => runVoice(content.textContent);
-    row.appendChild(speakBtn);
-
-    bubble.appendChild(row);
+  if(role === "assistant" && withTools && text && text !== "..."){
+    const tools = document.createElement("div");
+    tools.className = "turn-tools";
+    tools.appendChild(buildCopy(() => body.textContent));
+    const sp = document.createElement("button");
+    sp.type = "button";
+    sp.className = "tiny-btn";
+    sp.textContent = "صوت";
+    sp.onclick = () => speakNow(body.textContent);
+    tools.appendChild(sp);
+    turn.appendChild(tools);
   }
 
-  streamEl.appendChild(bubble);
+  canvasStreamEl.appendChild(turn);
   window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  return { bubble, content };
+  return { turn, body };
 }
 
-function renderIntro(){
-  const box = document.createElement("div");
-  box.className = "intro-box";
-  box.innerHTML = `<h1>Basidi.ai</h1><p>واجهة محادثة مع أرشيف وصفحة جديدة وإرفاق للملفات وأدوات الصوت والصورة والفيديو.</p>`;
+function renderHero(){
+  const hero = document.createElement("div");
+  hero.className = "hero-kimi";
+  hero.innerHTML = `<h1>Basidi.ai</h1><p>بماذا يمكنني مساعدتك اليوم؟</p>`;
   const grid = document.createElement("div");
-  grid.className = "ideas";
-  promptIdeas.forEach(idea => {
+  grid.className = "prompt-cards";
+  cards.forEach(c => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "idea-btn";
-    btn.textContent = idea;
-    btn.onclick = () => { boxInputEl.value = idea; boxInputEl.focus(); };
+    btn.className = "p-card";
+    btn.textContent = c;
+    btn.onclick = () => { msgBoxEl.value = c; msgBoxEl.focus(); };
     grid.appendChild(btn);
   });
-  streamEl.append(box, grid);
+  canvasStreamEl.append(hero, grid);
 }
 
-function renderStream(){
-  streamEl.innerHTML = "";
-  if(!thread.length){ renderIntro(); return; }
-  thread.forEach(m => appendBubble(m.role, m.content, true, m.files || []));
+function renderTurns(){
+  canvasStreamEl.innerHTML = "";
+  if(!thread.length){ renderHero(); return; }
+  thread.forEach(m => addTurn(m.role, m.content, true, m.files || []));
 }
 
-function setStreamingState(on){
-  streamingNow = on;
-  askBtnEl.textContent = on ? "إيقاف" : "إرسال";
-  askBtnEl.classList.toggle("go", !on);
-  askBtnEl.classList.toggle("halt", on);
+function setGenerating(on){
+  generating = on;
+  goBtnEl.textContent = on ? "إيقاف" : "إرسال";
+  goBtnEl.classList.toggle("send-btn", !on);
+  goBtnEl.classList.toggle("stop-btn", on);
 }
 
-async function checkUrl(){
-  saveConfig();
-  const target = apiUrlEl.value.trim();
-  if(!target){ setState("أدخل الرابط", true); return; }
-  setState("يفحص...");
+async function startBrowserEngine(){
+  setStatus("جاري تحميل نموذج المتصفح...");
   try{
-    const r = await fetch(target, { method: "GET" });
-    setState("الاستجابة: " + r.status, !r.ok);
+    const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm");
+    const chosen = modelFieldEl.value.trim() || "gemma-2-2b-it-q4f16_1-MLC";
+    webEngine = await CreateMLCEngine(chosen, {
+      initProgressCallback: ({ text }) => {
+        if(text) setStatus(text.slice(0, 36));
+      }
+    });
+    browserRunActive = true;
+    setStatus("نموذج المتصفح جاهز");
   }catch(e){
-    setState("تعذر الوصول", true);
+    browserRunActive = false;
+    setStatus("تعذر تشغيل المتصفح: " + e.message, true);
   }
 }
 
-async function sendPrompt(){
-  if(streamingNow){ activeReq?.abort(); return; }
-  saveConfig();
+localModeBtnEl.addEventListener("click", startBrowserEngine);
 
-  const text = boxInputEl.value.trim();
-  const url = apiUrlEl.value.trim();
-  const model = modelNameEl.value.trim();
-  if(!text && !pickedFiles.length) return;
-  if(!url){ setState("أدخل الرابط أولاً", true); return; }
+async function checkEndpoint(){
+  saveSettings();
+  const target = endpointFieldEl.value.trim();
+  if(!target){ setStatus("أدخل الرابط", true); return; }
+  setStatus("يفحص...");
+  try{
+    const r = await fetch(target, { method: "GET", headers: getHeaders() });
+    setStatus("الاستجابة: " + r.status, !r.ok);
+  }catch{
+    setStatus("تعذر الوصول", true);
+  }
+}
 
-  const attached = pickedFiles.map(f => ({ name: f.name, type: f.type, kb: f.kb }));
-  const msgText = text || ("ملفات: " + attached.map(x => x.name).join("، "));
+async function sendMessage(){
+  if(generating){ abortCtrl?.abort(); return; }
+  saveSettings();
 
-  if(!thread.length) streamEl.innerHTML = "";
-  boxInputEl.value = "";
-  boxInputEl.style.height = "38px";
-  pickedFiles = [];
+  const text = msgBoxEl.value.trim();
+  const url = endpointFieldEl.value.trim();
+  const model = modelFieldEl.value.trim();
+  if(!text && !filesQueue.length) return;
+  if(!url && !browserRunActive){
+    settingsDrawerEl.classList.add("open");
+    setStatus("أدخل الرابط أو فعّل تشغيل المتصفح", true);
+    return;
+  }
+
+  const attached = filesQueue.map(f => ({ name: f.name, type: f.type, kb: f.kb }));
+  const userContent = text || ("ملفات: " + attached.map(x => x.name).join("، "));
+
+  if(!thread.length) canvasStreamEl.innerHTML = "";
+  msgBoxEl.value = "";
+  msgBoxEl.style.height = "36px";
+  filesQueue = [];
   renderPicked();
 
-  thread.push({ role: "user", content: msgText, files: attached });
+  thread.push({ role: "user", content: userContent, files: attached });
   saveThread();
-  appendBubble("user", msgText, false, attached);
+  addTurn("user", userContent, false, attached);
 
-  const ai = appendBubble("assistant", "...", false);
-  setStreamingState(true);
-  setState("جاري الرد...");
-  activeReq = new AbortController();
-  const startedAt = performance.now();
-  let replyText = "";
+  const bot = addTurn("assistant", "...", false);
+  setGenerating(true);
+  setStatus("جاري الرد...");
+  abortCtrl = new AbortController();
+  const t0 = performance.now();
+  let answer = "";
 
   try{
-    const bodyData = {
-      stream: true,
-      messages: [
-        { role: "system", content: "Reply clearly in the user's language." },
-        ...thread.map(m => ({ role: m.role, content: m.content }))
-      ]
-    };
-    if(model) bodyData.model = model;
+    const msgs = [
+      { role: "system", content: "Reply clearly in the user's language." },
+      ...thread.map(m => ({ role: m.role, content: m.content }))
+    ];
 
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: activeReq.signal,
-      body: JSON.stringify(bodyData)
-    });
-    if(!res.ok) throw new Error("HTTP " + res.status);
-
-    const ctype = res.headers.get("content-type") || "";
-    if(ctype.includes("application/json")){
-      const data = await res.json();
-      replyText = data?.choices?.[0]?.message?.content || data?.message?.content || data?.response || "";
-      ai.content.textContent = replyText || "لا يوجد نص في الرد.";
-    }else if(res.body){
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      while(true){
-        const { done, value } = await reader.read();
-        if(done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-        for(const line of lines){
-          const clean = line.trim();
-          if(!clean) continue;
-          const payload = clean.startsWith("data:") ? clean.slice(5).trim() : clean;
-          if(!payload || payload === "[DONE]") continue;
-          try{
-            const obj = JSON.parse(payload);
-            const chunk = obj?.choices?.[0]?.delta?.content ?? obj?.message?.content ?? obj?.response ?? "";
-            if(chunk){
-              replyText += chunk;
-              ai.content.textContent = replyText;
-              window.scrollTo({ top: document.body.scrollHeight });
-            }
-          }catch{}
+    if(browserRunActive && webEngine){
+      const stream = await webEngine.chat.completions.create({ messages: msgs, stream: true });
+      for await (const part of stream){
+        const ch = part.choices?.[0]?.delta?.content || "";
+        if(ch){
+          answer += ch;
+          bot.body.textContent = answer;
+          window.scrollTo({ top: document.body.scrollHeight });
         }
       }
-      if(!replyText) replyText = "لا يوجد نص في الرد.";
-      ai.content.textContent = replyText;
+      if(!answer) answer = "لا يوجد نص في الرد.";
+      bot.body.textContent = answer;
+    }else{
+      const bodyObj = { stream: true, messages: msgs };
+      if(model) bodyObj.model = model;
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: getHeaders(),
+        signal: abortCtrl.signal,
+        body: JSON.stringify(bodyObj)
+      });
+      if(!res.ok) throw new Error("HTTP " + res.status);
+
+      const ct = res.headers.get("content-type") || "";
+      if(ct.includes("application/json")){
+        const d = await res.json();
+        answer = d?.choices?.[0]?.message?.content || d?.message?.content || d?.response || "";
+        bot.body.textContent = answer || "لا يوجد نص في الرد.";
+      }else if(res.body){
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        while(true){
+          const { done, value } = await reader.read();
+          if(done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+          for(const line of lines){
+            const cl = line.trim();
+            if(!cl) continue;
+            const raw = cl.startsWith("data:") ? cl.slice(5).trim() : cl;
+            if(!raw || raw === "[DONE]") continue;
+            try{
+              const obj = JSON.parse(raw);
+              const ch = obj?.choices?.[0]?.delta?.content ?? obj?.message?.content ?? obj?.response ?? "";
+              if(ch){
+                answer += ch;
+                bot.body.textContent = answer;
+                window.scrollTo({ top: document.body.scrollHeight });
+              }
+            }catch{}
+          }
+        }
+        if(!answer) answer = "لا يوجد نص في الرد.";
+        bot.body.textContent = answer;
+      }
     }
 
-    const elapsedSec = (performance.now() - startedAt) / 1000;
-    updateMetrics(elapsedSec, replyText.length);
+    setPerf((performance.now() - t0) / 1000, answer.length);
 
-    const row = document.createElement("div");
-    row.className = "actions-row";
-    row.appendChild(makeCopyBtn(() => replyText));
-    const speakBtn = document.createElement("button");
-    speakBtn.type = "button";
-    speakBtn.className = "tag-btn";
-    speakBtn.textContent = "صوت";
-    speakBtn.onclick = () => runVoice(replyText);
-    row.appendChild(speakBtn);
-    ai.bubble.appendChild(row);
+    const tools = document.createElement("div");
+    tools.className = "turn-tools";
+    tools.appendChild(buildCopy(() => answer));
+    const sp = document.createElement("button");
+    sp.type = "button";
+    sp.className = "tiny-btn";
+    sp.textContent = "صوت";
+    sp.onclick = () => speakNow(answer);
+    tools.appendChild(sp);
+    bot.turn.appendChild(tools);
 
-    thread.push({ role: "assistant", content: replyText });
+    thread.push({ role: "assistant", content: answer });
     saveThread();
-    setState("مستعد");
+    setStatus("مستعد");
   }catch(err){
-    ai.content.textContent = err.name === "AbortError" ? (replyText || "تم الإيقاف.") : ("خطأ: " + err.message);
-    setState(err.name === "AbortError" ? "متوقف" : "تعذر الاتصال", err.name !== "AbortError");
+    bot.body.textContent = err.name === "AbortError" ? (answer || "تم الإيقاف.") : ("خطأ: " + err.message);
+    setStatus(err.name === "AbortError" ? "متوقف" : "تعذر الاتصال", err.name !== "AbortError");
   }finally{
-    setStreamingState(false);
-    activeReq = null;
+    setGenerating(false);
+    abortCtrl = null;
   }
 }
 
-freshBtnEl.addEventListener("click", () => {
-  archiveThreadIfNeeded();
+newChatBtnEl.addEventListener("click", () => {
+  stashCurrent();
   thread = [];
   saveThread();
-  pickedFiles = [];
+  filesQueue = [];
   renderPicked();
-  renderStream();
-  updateMetrics(0, 0);
-  setState("صفحة جديدة");
+  renderTurns();
+  setPerf(0, 0);
+  setStatus("صفحة جديدة");
 });
 
-openArchiveBtnEl.addEventListener("click", () => {
-  archiveThreadIfNeeded();
-  syncCloudPanelVisibility();
-  renderVault();
-  archiveOverlayEl.classList.add("show");
+archiveOpenBtnEl.addEventListener("click", () => {
+  stashCurrent();
+  refreshVaultBox();
+  renderSessions();
+  sideBackdropEl.classList.add("show");
 });
 
-closeArchiveBtnEl.addEventListener("click", () => archiveOverlayEl.classList.remove("show"));
-archiveOverlayEl.addEventListener("click", e => {
-  if(e.target === archiveOverlayEl) archiveOverlayEl.classList.remove("show");
+sideCloseBtnEl.addEventListener("click", () => sideBackdropEl.classList.remove("show"));
+sideBackdropEl.addEventListener("click", e => {
+  if(e.target === sideBackdropEl) sideBackdropEl.classList.remove("show");
 });
 
-voiceToolEl.addEventListener("click", () => runVoice());
-imageToolEl.addEventListener("click", () => runImage());
-videoToolEl.addEventListener("click", () => runVideo());
+boxVoiceEl.addEventListener("click", () => speakNow());
+boxImageEl.addEventListener("click", () => createCardImg());
+boxVideoEl.addEventListener("click", () => createClipVid());
 
-boxInputEl.addEventListener("input", () => {
-  boxInputEl.style.height = "38px";
-  boxInputEl.style.height = Math.min(boxInputEl.scrollHeight, 120) + "px";
+msgBoxEl.addEventListener("input", () => {
+  msgBoxEl.style.height = "36px";
+  msgBoxEl.style.height = Math.min(msgBoxEl.scrollHeight, 120) + "px";
 });
 
-checkBtnEl.addEventListener("click", checkUrl);
-askBtnEl.addEventListener("click", sendPrompt);
-boxInputEl.addEventListener("keydown", e => {
-  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendPrompt(); }
+checkConnBtnEl.addEventListener("click", checkEndpoint);
+goBtnEl.addEventListener("click", sendMessage);
+msgBoxEl.addEventListener("keydown", e => {
+  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
 });
-wipeBtnEl.addEventListener("click", () => {
+clearChatBtnEl.addEventListener("click", () => {
   thread = [];
   saveThread();
-  updateMetrics(0, 0);
-  setState("ممسوح");
-  renderStream();
+  setPerf(0, 0);
+  setStatus("ممسوح");
+  renderTurns();
 });
 
-syncCloudPanelVisibility();
-renderStream();
+refreshVaultBox();
+renderTurns();
 </script>
 </body>
 </html>
