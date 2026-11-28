@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Basidi.ai — مساعد ذكي واستوديو الأوامر</title>
+  <title>Basidi.ai</title>
   <style>
     :root {
       --bg-main: #070b14;
@@ -282,7 +282,7 @@
         <div class="brand-badge">B</div>
         <div>
           <div class="brand-title">Basidi.ai</div>
-          <div class="brand-sub">محرك Gemini المجاني + استوديو أوامر الصور والفيديو</div>
+          <div class="brand-sub">مساعد ذكي واستوديو أوامر الصور والفيديو</div>
         </div>
       </div>
 
@@ -290,8 +290,8 @@
         <button id="chatModeBtn" class="icon-btn mode-btn active" type="button">دردشة</button>
         <button id="mediaModeBtn" class="icon-btn mode-btn" type="button">أوامر صورة/فيديو</button>
         <select id="modelSelect" aria-label="اختيار النموذج">
-          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          <option value="gemini-3.5-flash-lite">Basidi Flash Lite</option>
+          <option value="gemini-2.5-flash">Basidi Pro Flash</option>
         </select>
         <button id="clearBtn" class="icon-btn" type="button" title="محادثة جديدة">جديد</button>
       </div>
@@ -324,13 +324,13 @@
   <script>
     const AI_CONFIG = {
       proxyUrl: "https://holy-voice-fa49.basidibloge.workers.dev",
-      defaultModel: "gemini-2.5-flash"
+      defaultModel: "gemini-3.5-flash-lite"
     };
 
     const SYSTEM_PROMPTS = {
-      chat: "أنت مساعد ذكي مفيد وواضح، تجيب بدقة واحترام باللغة التي يكتب بها المستخدم.",
+      chat: "أنت مساعد Basidi.ai الذكي، تجيب بوضوح واحترام ومساعدة عملية باللغة التي يكتب بها المستخدم دون ذكر مزودين خارجيين.",
       media:
-        "أنت خبير في كتابة أوامر توليد الصور والفيديو (Image & Video Prompts). عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مفصلاً ومباشراً باللغة الإنجليزية جاهزاً للنسخ لأدوات توليد الصور والفيديو، 2) شرحاً واضحاً للمشهد وحركة الكاميرا والإضاءة والجو العام بالعربية."
+        "أنت خبير Basidi.ai في كتابة أوامر توليد الصور والفيديو (Image & Video Prompts). عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مفصلاً ومباشراً باللغة الإنجليزية جاهزاً للنسخ لأدوات توليد الصور والفيديو، 2) شرحاً واضحاً للمشهد وحركة الكاميرا والإضاءة والجو العام بالعربية."
     };
 
     const chatArea = document.getElementById("chatArea");
