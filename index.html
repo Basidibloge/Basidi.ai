@@ -1,395 +1,143 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Basidi.ai — الواجهة الموحدة 💧</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HBai — Local AI</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
-
-  :root{
-    --bg:#f4f7fa;--bg-main:#fff;--text:#1a2b3c;--border:#e1e8ed;--border-light:#d0deec;
-    --user-msg:#eef6ff;--bot-msg:#fff;--sidebar-bg:#17222d;--input-bg:#f4f7fa;--header-bg:#fff;
-    --accent:#0072ff;--accent-hover:#005bb5;--success:#00a152;--warning:#f57c00;
-  }
-  body.dark{
-    --bg:#0f1923;--bg-main:#1a2530;--text:#d4ecff;--border:#2a3a4a;--border-light:#3a4a5a;
-    --user-msg:#1e3a5f;--bot-msg:#1a2530;--sidebar-bg:#0b1219;--input-bg:#1e2a35;--header-bg:#1a2530;
-  }
-
-  body{height:100vh;background:var(--bg);color:var(--text);display:flex;overflow:hidden;transition:.3s}
-
-  /* الشاشة الجانبية */
-  aside{width:280px;background:var(--sidebar-bg);color:#fff;display:flex;flex-direction:column;padding:16px;gap:14px;z-index:10;transition:.3s}
-  .sidebar-brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:900;color:#00c6ff;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.1)}
-  .new-chat-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:700;text-align:right;transition:.3s;width:100%}
-  .new-chat-btn:hover{background:rgba(255,255,255,.2)}
-
-  .status-card{background:rgba(255,255,255,.05);border-radius:10px;padding:10px;text-align:center;font-size:12px}
-  .status-light{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:5px}
-  .status-live{background:#00e676;box-shadow:0 0 8px #00e676}
-
-  .chat-history{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-
-  .providers-info{background:rgba(255,255,255,.05);border-radius:10px;padding:8px;font-size:11px;color:#8ab4f8;line-height:2}
-  .providers-info span{color:#00e676;font-weight:700}
-
-  /* الواجهة الرئيسية */
-  .main-container{flex:1;display:flex;flex-direction:column;height:100vh;background:var(--bg-main);position:relative;transition:.3s}
-
-  header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--header-bg);z-index:5;gap:8px;flex-wrap:wrap}
-  .header-controls{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-  select{background:var(--input-bg);border:1px solid var(--border-light);color:var(--text);padding:5px 8px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
-  .icon-btn{width:30px;height:30px;border-radius:50%;background:var(--input-bg);border:1px solid var(--border-light);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:.3s}
-  .icon-btn:hover{background:var(--accent);color:#fff}
-
-  /* منطقة الشات */
-  .chat-area{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px;max-width:900px;width:100%;margin:0 auto}
-  .message{display:flex;flex-direction:column;gap:6px;max-width:92%;line-height:1.7;font-size:14px;word-break:break-word}
-  .message.user{align-self:flex-end;background:var(--user-msg);padding:10px 14px;border-radius:16px 16px 4px 16px;color:var(--text);white-space:pre-wrap;max-width:75%}
-  .message.bot{align-self:flex-start;background:var(--bot-msg);border:1px solid var(--border);padding:10px 14px;border-radius:16px 16px 16px 4px;color:var(--text);width:100%}
-
-  .msg-actions{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
-  .action-btn{background:var(--input-bg);border:1px solid var(--border-light);color:var(--text);padding:3px 10px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;transition:.2s}
-  .action-btn:hover{background:var(--accent);color:#fff}
-
-  /* منطقة الإدخال */
-  .input-container{padding:10px 14px;background:var(--bg-main);border-top:1px solid var(--border);display:flex;flex-direction:column;gap:5px;max-width:900px;width:100%;margin:0 auto}
-  .input-box{display:flex;align-items:center;gap:6px;background:var(--input-bg);border:1.5px solid var(--border-light);border-radius:30px;padding:5px 10px}
-  .input-box textarea{flex:1;border:none;outline:none;background:transparent;resize:none;max-height:100px;font-size:14px;font-family:inherit;padding-top:5px;color:var(--text)}
-  .send-btn,.mic-btn{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:.3s;flex-shrink:0;color:#fff}
-  .send-btn{background:var(--accent)} .send-btn:hover{background:var(--accent-hover)}
-  .mic-btn{background:#6c5ce7} .mic-btn:hover{background:#5a4bd1}
-  .mic-btn.recording{background:#e74c3c;animation:pulse 1s infinite}
-
-  /* الوسائط */
-  .media-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}
-  .media-item{position:relative;border-radius:12px;overflow:hidden;background:#0b1a2c;min-height:120px}
-  .media-item img,.media-item video{width:100%;max-height:280px;object-fit:cover;display:block}
-  .media-download{position:absolute;bottom:6px;left:6px;background:var(--accent);color:#fff;padding:4px 10px;border-radius:7px;font-size:11px;font-weight:700;text-decoration:none;transition:.3s}
-  .media-download:hover{background:var(--accent-hover)}
-  .media-badge{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:10px;font-size:10px}
-
-  /* كتلة الأكواد */
-  .code-block{position:relative;background:#0b1a2c;color:#d4ecff;padding:12px;padding-top:40px;border-radius:10px;direction:ltr;text-align:left;overflow-x:auto;margin-top:6px}
-  .code-block code{font-family:monospace;font-size:12px;white-space:pre;display:block}
-  .code-tools{position:absolute;top:5px;left:5px;display:flex;gap:5px;direction:rtl}
-  .code-tool-btn{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:.2s}
-  .code-tool-btn:hover{background:var(--accent-hover)}
-  .code-tool-btn.green{background:var(--success)} .code-tool-btn.green:hover{background:#008040}
-  .code-lang{position:absolute;top:5px;right:8px;color:#8ab4f8;font-size:10px;font-weight:700}
-
-  /* نافذة المعاينة */
-  .preview-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:1000;justify-content:center;align-items:center;padding:15px}
-  .preview-modal.active{display:flex}
-  .preview-container{background:var(--bg-main);border-radius:14px;width:95%;max-width:900px;height:88vh;display:flex;flex-direction:column;overflow:hidden}
-  .preview-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--header-bg);border-bottom:1px solid var(--border)}
-  .preview-close{background:#e74c3c;color:#fff;border:none;border-radius:8px;padding:5px 14px;font-weight:700;cursor:pointer}
-  .preview-body{flex:1;overflow:auto;background:#fff}
-  .preview-body iframe{width:100%;height:100%;border:none}
-
-  .loader{width:16px;height:16px;border:2px solid #ccc;border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:spin .8s linear infinite;vertical-align:middle}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
-
-  .msg-info{background:#f0f7ff;border-right:4px solid var(--accent);padding:7px 12px;border-radius:8px;font-size:12px;color:#1a5b8c;margin-bottom:8px}
-  .msg-success{background:#e8f5e9;border-right-color:var(--success);color:#1b5e20}
-  .msg-warning{background:#fff8e1;border-right-color:var(--warning);color:#795548}
-  body.dark .msg-info{background:#1e3a5f;color:#b0d4ff;border-right-color:#4a9eff}
-  body.dark .msg-success{background:#1e3a2e;color:#7bd88f;border-right-color:#00e676}
-  body.dark .msg-warning{background:#3a2e1e;color:#ffcc80;border-right-color:#ff9800}
-
-  .voice-status{display:none;background:#fce4ec;color:#c62828;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;text-align:center;margin-bottom:6px}
-  .voice-status.active{display:block;animation:pulse 1.5s infinite}
-
-  @media(max-width:768px){aside{display:none}.message{max-width:100%}}
+  body{margin:0;background:#0b0f1a;color:#e8ecf4;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}
+  header{padding:12px 18px;background:#0f1524;border-bottom:1px solid rgba(255,255,255,.08);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input,button{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#151d30;color:#e8ecf4;font-family:inherit}
+  button{background:#4f46e5;border:none;cursor:pointer;font-weight:700}
+  button.stop{background:#dc2626}
+  #chat{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:80%;padding:12px 14px;border-radius:12px;line-height:1.6;white-space:pre-wrap}
+  .user{align-self:flex-end;background:#3730a3}
+  .bot{align-self:flex-start;background:#151d30;border:1px solid rgba(255,255,255,.08)}
+  footer{padding:12px 18px;background:#0f1524;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:10px}
+  #prompt{flex:1}
 </style>
 </head>
 <body>
+  <header>
+    <strong>HBai Local</strong>
+    <input id="endpoint" type="text" value="http://localhost:11434/v1/chat/completions" style="min-width:260px"/>
+    <input id="model" type="text" value="llama3.2:1b" style="width:160px"/>
+    <button id="clearBtn" type="button">مسح</button>
+  </header>
 
-  <!-- الشاشة الجانبية -->
-  <aside>
-    <div class="sidebar-brand">💧 Basidi.ai <span style="font-size:10px;background:var(--success);padding:2px 8px;border-radius:10px">PRO</span></div>
-    <button class="new-chat-btn" onclick="newChat()">+ دردشة جديدة</button>
+  <div id="chat"></div>
 
-    <div class="status-card">
-      <span class="status-light status-live"></span>
-      <span style="font-weight:700">متصل بنجاح</span>
-      <div style="color:#8ab4f8;font-size:11px;margin-top:4px">الخوادم تعمل بكفاءة تامة</div>
-    </div>
-
-    <div style="font-size:12px;color:#8a9ba8;margin-top:5px">💾 المحادثات</div>
-    <div class="chat-history" id="chatHistory"></div>
-
-    <div class="providers-info">
-      <span>⚡</span> مخصص لـ هشام:<br>
-      <span>🤖</span> OpenRouter مفعل<br>
-      <span>🖼️</span> مولدات الصور الفورية<br>
-      <span>💻</span> قوالب أكواد ومعاينة
-    </div>
-
-    <div style="font-size:10px;color:#627d98;text-align:center;margin-top:auto">
-      🔒 آمن وخاص 100%
-    </div>
-  </aside>
-
-  <!-- نافذة المعاينة -->
-  <div class="preview-modal" id="previewModal">
-    <div class="preview-container">
-      <div class="preview-header">
-        <h3 style="font-size:14px">👁️ معاينة الكود</h3>
-        <button class="preview-close" onclick="closePreview()">✕ إغلاق</button>
-      </div>
-      <div class="preview-body" id="previewBody"></div>
-    </div>
-  </div>
-
-  <!-- الواجهة الرئيسية -->
-  <div class="main-container">
-    <header>
-      <div style="font-weight:900;color:var(--accent);font-size:14px">الواجهة الموحدة الذكية</div>
-      <div class="header-controls">
-        <select id="worldModel">
-          <option value="deepseek/deepseek-chat">DeepSeek V3 (سريع وقوي)</option>
-          <option value="openai/gpt-4o-mini">GPT-4o mini (ذكاء فائق)</option>
-          <option value="anthropic/claude-3.5-haiku">Claude 3.5 Haiku</option>
-          <option value="qwen/qwen-2.5-72b-instruct">Qwen 2.5 72B</option>
-        </select>
-        <button class="icon-btn" onclick="toggleTheme()" title="الوضع الليلي">🌙</button>
-      </div>
-    </header>
-
-    <div style="display:flex;align-items:center;gap:8px;padding:4px 14px;background:rgba(0,114,255,.05);border-bottom:1px solid var(--border);font-size:11px;color:var(--text)">
-      <span style="font-weight:700">📡 الحالة:</span>
-      <span>جاهز لتلقي الأسئلة والأوامر</span>
-    </div>
-
-    <div class="voice-status" id="voiceStatus">🎤 جارٍ الاستماع... تكلّم الآن</div>
-
-    <div class="chat-area" id="chatBox"></div>
-
-    <div class="input-container">
-      <div class="input-box">
-        <button class="mic-btn" id="micBtn" onclick="toggleVoice()">🎤</button>
-        <textarea id="userInput" placeholder="اكتب أو تحدث: ارسم... / فيديو... / كود HTML... / سؤال..." rows="1" oninput="autoResize(this)" onkeydown="checkEnter(event)"></textarea>
-        <button class="send-btn" onclick="sendGlobalPrompt()">➤</button>
-      </div>
-      <div style="font-size:11px;color:#8a9ba8;text-align:center">
-        🖼️ "ارسم..." • 🎬 "فيديو..." • 💻 "كود HTML..." • 📚 أسئلة عامة
-      </div>
-    </div>
-  </div>
+  <footer>
+    <input id="prompt" type="text" placeholder="اكتب رسالتك هنا..."/>
+    <button id="sendBtn" type="button">إرسال</button>
+  </footer>
 
 <script>
-const API_KEY = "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";
+const chatEl = document.getElementById("chat");
+const promptEl = document.getElementById("prompt");
+const sendBtn = document.getElementById("sendBtn");
+const clearBtn = document.getElementById("clearBtn");
+const endpointEl = document.getElementById("endpoint");
+const modelEl = document.getElementById("model");
 
-let recognition=null, isRecording=false;
-const chatBox=document.getElementById('chatBox');
+let history = JSON.parse(localStorage.getItem("hbai_local_hist") || "[]");
+let controller = null;
+let busy = false;
 
-function autoResize(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';}
-function checkEnter(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendGlobalPrompt();}}
-function escapeHtml(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;")}
-
-function toggleTheme(){
-  document.body.classList.toggle('dark');
-  localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light');
-}
-if(localStorage.getItem('theme')==='dark')document.body.classList.add('dark');
-
-function saveChatLocal(){try{localStorage.setItem('basidi_chat_pro',chatBox.innerHTML);}catch(e){}}
-function loadChatLocal(){
-  try{const s=localStorage.getItem('basidi_chat_pro');if(s){chatBox.innerHTML=s;return true;}}catch(e){}
-  return false;
-}
-function newChat(){chatBox.innerHTML='';startWelcome();localStorage.removeItem('basidi_chat_pro');}
-
-function appendMessage(role,htmlContent,skipSave){
-  const div=document.createElement('div');
-  div.className='message '+role;
-  if(role==='user'){div.style.whiteSpace='pre-wrap';}
-  div.innerHTML=htmlContent;
-
-  if(role==='bot' && !htmlContent.includes('loader')){
-    const actions=document.createElement('div');
-    actions.className='msg-actions';
-
-    const copyBtn=document.createElement('button');
-    copyBtn.className='action-btn';copyBtn.textContent='📋 نسخ الرد';
-    copyBtn.onclick=()=>{
-      const text=div.innerText;
-      navigator.clipboard.writeText(text).then(()=>{
-        copyBtn.textContent='✅ تم النسخ';
-        setTimeout(()=>copyBtn.textContent='📋 نسخ الرد',2000);
-      });
-    };
-    actions.appendChild(copyBtn);
-    div.appendChild(actions);
-  }
-
-  chatBox.appendChild(div);
-  chatBox.scrollTop=chatBox.scrollHeight;
-  if(!skipSave){saveChatLocal();}
+function addMsg(role, text){
+  const div = document.createElement("div");
+  div.className = "msg " + (role === "user" ? "user" : "bot");
+  div.textContent = text;
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
   return div;
 }
 
-function toggleVoice(){
-  const hasSR = ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window);
-  if(!hasSR){alert('المتصفح لا يدعم الصوت. استخدم Chrome/Edge');return;}
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(isRecording){recognition.stop();return;}
-
-  recognition=new SR();
-  recognition.lang='ar-SA';
-  recognition.continuous=false;
-  recognition.interimResults=false;
-
-  recognition.onstart=()=>{
-    isRecording=true;
-    document.getElementById('micBtn').classList.add('recording');
-    document.getElementById('voiceStatus').classList.add('active');
-  };
-
-  recognition.onresult=(event)=>{
-    const transcript=event.result[0][0].transcript;
-    const input=document.getElementById('userInput');
-    input.value=transcript;
-    autoResize(input);
-    sendGlobalPrompt();
-  };
-
-  recognition.onerror=()=>stopVoice();
-  recognition.onend=()=>stopVoice();
-  recognition.start();
+function renderAll(){
+  chatEl.innerHTML = "";
+  history.forEach(m => addMsg(m.role, m.content));
 }
 
-function stopVoice(){
-  isRecording=false;
-  const mic=document.getElementById('micBtn');
-  if(mic) mic.classList.remove('recording');
-  const vStat=document.getElementById('voiceStatus');
-  if(vStat) vStat.classList.remove('active');
+function setBusy(state){
+  busy = state;
+  sendBtn.textContent = state ? "إيقاف" : "إرسال";
+  sendBtn.classList.toggle("stop", state);
 }
 
-async function copyCode(btn){
-  const c=btn.closest('.code-block').querySelector('code').innerText;
-  try{await navigator.clipboard.writeText(c);btn.innerHTML='✅ تم النسخ';setTimeout(()=>btn.innerHTML='📋 نسخ',2000);}
-  catch{alert('تعذر النسخ');}
-}
+async function send(){
+  if(busy){ controller?.abort(); return; }
+  const text = promptEl.value.trim();
+  if(!text) return;
 
-function previewCode(btn){
-  const cb=btn.closest('.code-block');
-  const code=cb.querySelector('code').innerText;
-  const lang=cb.dataset.lang||'text';
-  const body=document.getElementById('previewBody');
-  const modal=document.getElementById('previewModal');
+  promptEl.value = "";
+  history.push({ role: "user", content: text });
+  localStorage.setItem("hbai_local_hist", JSON.stringify(history));
+  addMsg("user", text);
 
-  if(lang==='html'){
-    body.innerHTML=`<iframe srcdoc="${escapeHtml(code)}" sandbox="allow-scripts allow-modals"></iframe>`;
-  }else{
-    body.innerHTML=`
-      <div style="padding:20px;background:#f4f4f4;min-height:100%">
-        <h3>معاينة كود ${lang.toUpperCase()}:</h3>
-        <pre style="background:#282c34;padding:15px;border-radius:8px;direction:ltr;text-align:left;font-family:monospace;font-size:13px;white-space:pre-wrap;color:#abb2bf;margin-top:10px">${escapeHtml(code)}</pre>
-      </div>`;
-  }
-  modal.classList.add('active');
-}
+  const botDiv = addMsg("assistant", "...");
+  setBusy(true);
+  controller = new AbortController();
+  let full = "";
 
-function closePreview(){
-  document.getElementById('previewModal').classList.remove('active');
-  document.getElementById('previewBody').innerHTML='';
-}
-
-document.getElementById('previewModal').addEventListener('click',e=>{
-  if(e.target===document.getElementById('previewModal'))closePreview();
-});
-
-function createCodeBlock(code,lang){
-  return `
-  <div class="code-block" data-lang="${lang}">
-    <div class="code-tools"><button class="code-tool-btn" onclick="copyCode(this)">📋 نسخ</button><button class="code-tool-btn green" onclick="previewCode(this)">👁️ معاينة</button></div>
-    <span class="code-lang">${lang.toUpperCase()}</span>
-    <code>${escapeHtml(code)}</code>
-  </div>`;
-}
-
-async function callOpenRouter(prompt, model){
-  try {
-    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+  try{
+    const res = await fetch(endpointEl.value.trim(), {
       method: "POST",
-      headers: {
-        "Authorization": `Bearer ${API_KEY}`,
-        "Content-Type": "application/json",
-        "HTTP-Referer": window.location.origin,
-        "X-Title": "Basidi.ai Pro"
-      },
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
       body: JSON.stringify({
-        model: model,
-        messages: [{ role: "user", content: prompt }]
+        model: modelEl.value.trim(),
+        stream: true,
+        messages: [
+          { role: "system", content: "You are HBai, a private local AI assistant. Reply clearly in the user's language." },
+          ...history.slice(-8)
+        ]
       })
     });
-    const data = await res.json();
-    return data.choices?.[0]?.message?.content || null;
-  } catch (e) {
-    return null;
-  }
-}
+    if(!res.ok) throw new Error("HTTP " + res.status);
 
-async function sendGlobalPrompt(){
-  const input=document.getElementById('userInput');
-  const query=input.value.trim();
-  if(!query)return;
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
 
-  appendMessage('user',query);
-  input.value='';input.style.height='auto';
-
-  const loadMsg=appendMessage('bot','<span class="loader"></span> جاري التوليد...');
-
-  const lower=query.toLowerCase();
-  const isImage=lower.includes('صورة')||lower.includes('ارسم')||lower.includes('image')||lower.includes('photo')||lower.includes('رسم');
-  const isVideo=lower.includes('فيديو')||lower.includes('video')||lower.includes('مشهد');
-
-  let resultHTML='';
-  const selectedModel=document.getElementById('worldModel').value;
-
-  if(isImage){
-    const imgUrl=`https://image.pollinations.ai/prompt/${encodeURIComponent(query)}?width=768&height=768&nologo=true&seed=${Date.now()}`;
-    resultHTML=`
-      <div class="msg-info msg-success">✅ تم توليد الصورة بنجاح</div>
-      <div class="media-gallery">
-        <div class="media-item"><img src="${imgUrl}" loading="lazy"><span class="media-badge">AI</span><a href="${imgUrl}" target="_blank" class="media-download">📥 تحميل</a></div>
-      </div>`;
-  }
-  else if(isVideo){
-    const vUrl=`https://video.pollinations.ai/prompt/${encodeURIComponent(query)}?width=512&height=512&duration=10&nologo=true`;
-    resultHTML=`
-      <div class="msg-info msg-success">✅ تم توليد الفيديو بنجاح</div>
-      <div class="media-item">
-        <video src="${vUrl}" controls style="max-width:100%;max-height:300px"></video>
-        <span class="media-badge">🎬</span>
-        <a href="${vUrl}" target="_blank" class="media-download">📥 تحميل</a>
-      </div>`;
-  }
-  else {
-    const aiResponse = await callOpenRouter(query, selectedModel);
-    if(aiResponse){
-      resultHTML=`<div class="msg-info msg-success">✅ تم الاستلام</div><p style="white-space:pre-wrap">${escapeHtml(aiResponse)}</p>`;
-    } else {
-      resultHTML=`<div class="msg-warning">⚠️ تعذر الاتصال حالياً. تحقق من اتصالك بالإنترنت.</div>`;
+    while(true){
+      const { done, value } = await reader.read();
+      if(done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop() || "";
+      for(const line of lines){
+        if(!line.startsWith("data:")) continue;
+        const raw = line.slice(5).trim();
+        if(!raw || raw === "[DONE]") continue;
+        try{
+          const j = JSON.parse(raw);
+          const delta = j?.choices?.[0]?.delta?.content || "";
+          if(delta){ full += delta; botDiv.textContent = full; chatEl.scrollTop = chatEl.scrollHeight; }
+        }catch{}
+      }
     }
+    if(!full) full = "لم يصل رد نصي.";
+    botDiv.textContent = full;
+    history.push({ role: "assistant", content: full });
+    localStorage.setItem("hbai_local_hist", JSON.stringify(history));
+  }catch(e){
+    botDiv.textContent = e.name === "AbortError" ? (full || "تم الإيقاف.") : ("خطأ: " + e.message);
+  }finally{
+    setBusy(false);
+    controller = null;
   }
-
-  loadMsg.innerHTML=resultHTML;
-  saveChatLocal();
 }
 
-function startWelcome(){
-  appendMessage('bot',`💧 <b>أهلاً بك يا هشام في منصتك الخاصة Basidi.ai Pro!</b><br><br>المفتاح الخاص بك مفعل الآن، ومستعد للدردشة، كتابة الأكواد، وتوليد الصور والفيديوهات بكفاءة عالية وبدون ازدحام.`,true);
-}
+sendBtn.addEventListener("click", send);
+promptEl.addEventListener("keydown", e => { if(e.key === "Enter") send(); });
+clearBtn.addEventListener("click", () => {
+  history = [];
+  localStorage.removeItem("hbai_local_hist");
+  renderAll();
+});
 
-const saved=loadChatLocal();
-if(!saved){startWelcome();}
+renderAll();
 </script>
 </body>
 </html>
