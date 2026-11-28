@@ -3,292 +3,347 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Basidi.ai — سلسلة المولدات العالمية</title>
+<title>Basidi.ai</title>
 <style>
   :root{
-    --bg:#131314;
-    --panel:#1d1d20;
-    --panel-2:#26262a;
-    --border:rgba(255,255,255,.08);
-    --text:#eceef2;
-    --muted:#9aa0a6;
+    --bg:#121213;
+    --surface:#1c1c1f;
+    --surface-2:#252529;
+    --border:rgba(255,255,255,.09);
+    --text:#f3f4f6;
+    --muted:#9ca3af;
+    --muted-2:#6b7280;
     --accent:#4f7cff;
     --accent-soft:rgba(79,124,255,.16);
     --danger:#ef4444;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  html,body{
+    margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif
+  }
   body{display:flex;flex-direction:column}
 
-  input,textarea,button,select{
-    font-family:inherit;color:var(--text);background:var(--panel);
-    border:1px solid var(--border);border-radius:999px;font-size:13px;
+  button,input,textarea{
+    font-family:inherit;color:var(--text);background:var(--surface);
+    border:1px solid var(--border)
   }
-  input{padding:10px 14px;min-width:0}
-  button{padding:8px 14px;font-weight:600;cursor:pointer;transition:.15s}
-  button:hover{background:var(--panel-2)}
-  button:disabled{opacity:.5;cursor:default}
-  .send-btn{background:var(--accent)!important;color:#fff;border:none}
-  .stop-btn{background:var(--danger)!important;color:#fff;border:none}
-  .icon-btn{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:50%}
+  button{cursor:pointer;transition:.15s}
+  button:hover{background:var(--surface-2)}
+  button:disabled{opacity:.45;cursor:default}
 
-  .top-hdr{position:sticky;top:0;z-index:20;background:rgba(19,19,20,.95);backdrop-filter:blur(10px);padding:10px 14px;border-bottom:1px solid var(--border)}
-  .top-bar{max-width:840px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .left-grp,.right-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
-  .logo{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6d8dff,#4f7cff);display:grid;place-items:center;font-weight:800;color:#fff}
-  .chip{font-size:11.5px;padding:5px 10px;border-radius:999px;background:var(--panel);color:var(--muted)}
-
-  .stream{flex:1;width:100%;max-width:780px;margin:0 auto;padding:20px 14px 215px;display:flex;flex-direction:column;gap:12px}
-  .hero{text-align:center;margin:24px auto 12px;width:100%}
-  .hero h1{margin:0 0 8px;font-size:36px;font-weight:800}
-  .hero p{margin:0;color:var(--muted);font-size:14.5px}
-
-  .sec-title{text-align:right;font-size:13px;font-weight:700;color:#93c5fd;margin:20px 2px 8px}
-  .gen-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-  .gen-card{
-    background:var(--panel);border:1px solid var(--border);border-radius:18px;
-    padding:14px;text-align:right;display:flex;flex-direction:column;gap:5px;
-    text-decoration:none;color:var(--text);transition:.15s
+  .top-bar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:10px 14px;background:rgba(18,18,19,.92);backdrop-filter:blur(10px)
   }
-  .gen-card:hover{background:var(--panel-2);border-color:rgba(79,124,255,.45)}
-  .gen-name{font-size:14px;font-weight:700}
-  .gen-desc{font-size:12px;color:var(--muted);line-height:1.45}
+  .top-grp{display:flex;align-items:center;gap:8px}
+  .pill-btn{
+    border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px
+  }
+  .status-txt{font-size:12px;color:var(--muted);padding:4px 8px}
 
-  .cards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
-  .q-card{padding:9px 15px;font-size:13px;font-weight:500}
+  .main-wrap{
+    flex:1;width:100%;max-width:680px;margin:0 auto;
+    padding:12px 14px 120px;display:flex;flex-direction:column;gap:14px
+  }
 
-  .qa-block{display:flex;flex-direction:column;gap:8px}
-  .turn{padding:12px 15px;border-radius:16px;line-height:1.75;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
-  .turn.me{align-self:flex-start;max-width:86%;background:var(--accent-soft);border:1px solid rgba(79,124,255,.25)}
-  .turn.bot{align-self:stretch;background:var(--panel)}
-  .lbl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-  .lbl{font-size:12px;font-weight:700;color:#93c5fd}
-  .badge{font-size:11px;color:var(--muted);background:var(--panel-2);padding:2px 8px;border-radius:999px}
-  .tools-row{display:flex;gap:8px;margin-top:8px}
-  .tiny-btn{padding:4px 11px;font-size:12px;color:var(--muted)}
+  .center-hero{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px 4px 10px;gap:18px;width:100%
+  }
+  .big-brand{
+    font-size:42px;font-weight:800;letter-spacing:2px;margin:0;
+    color:var(--text);text-align:center
+  }
 
-  .side-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none;justify-content:flex-start}
-  .side-backdrop.show{display:flex}
-  .side-panel{width:min(350px,92vw);height:100%;background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
-  .side-top{display:flex;justify-content:space-between;align-items:center}
-  .acc-box{background:var(--panel-2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-  .acc-box input{border-radius:12px;width:100%}
+  .composer-card{
+    width:100%;background:var(--surface);border:1px solid var(--border);
+    border-radius:24px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:12px;
+    box-shadow:0 12px 30px rgba(0,0,0,.35)
+  }
+  #promptInput{
+    width:100%;background:transparent;border:none;padding:2px 4px;
+    min-height:54px;max-height:150px;resize:none;font-size:15px;line-height:1.55
+  }
+  #promptInput::placeholder{color:var(--muted-2)}
+  #promptInput:focus,input:focus{outline:none}
+
+  .composer-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:8px
+  }
+  .foot-left{display:flex;align-items:center;gap:10px}
+  .circle-act{
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    background:transparent;border:none;color:var(--muted);font-size:18px
+  }
+  .circle-act:hover{background:var(--surface-2);color:var(--text)}
+  .mode-switch{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+  .mode-btn{
+    background:none;border:none;padding:4px 6px;border-radius:10px;
+    font-weight:600;color:var(--muted-2);font-size:13px
+  }
+  .mode-btn.active{color:var(--text)}
+
+  .foot-right{display:flex;align-items:center;gap:8px}
+  .mic-btn{
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    background:transparent;border:none;color:var(--muted);font-size:16px
+  }
+  .mic-btn.listening{color:#fff;background:var(--danger)}
+  .send-circle{
+    width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+    background:#3a3a40;border:none;color:#d1d5db;font-size:17px;font-weight:700
+  }
+  .send-circle.ready{background:var(--text);color:var(--bg)}
+  .send-circle.stop{background:var(--danger);color:#fff}
+
+  .sub-panel{
+    width:100%;background:var(--surface);border:1px solid var(--border);
+    border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:10px
+  }
+  .sub-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    flex-wrap:wrap;font-size:13px;color:var(--muted)
+  }
+  .sub-action{
+    background:none;border:none;padding:4px 8px;border-radius:10px;
+    font-size:13px;color:var(--text);font-weight:600;
+    display:inline-flex;align-items:center;gap:6px
+  }
+  .sub-action:hover{background:var(--surface-2)}
+
+  .chips-row{
+    width:100%;display:flex;align-items:center;gap:8px;overflow-x:auto;
+    scrollbar-width:none;padding-bottom:2px
+  }
+  .chips-row::-webkit-scrollbar{display:none}
+  .chip-btn{
+    flex-shrink:0;border-radius:999px;padding:8px 14px;font-size:13px;
+    color:var(--muted);background:var(--surface);display:inline-flex;align-items:center;gap:6px
+  }
+
+  .inspire-link{
+    margin-top:6px;background:none;border:none;color:var(--muted-2);
+    font-size:13.5px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px
+  }
+  .inspire-link:hover{color:var(--muted);background:none}
+
+  .chat-stream{display:flex;flex-direction:column;gap:12px;width:100%}
+  .qa-pair{display:flex;flex-direction:column;gap:8px}
+  .bubble-q{
+    align-self:flex-start;max-width:86%;background:var(--accent-soft);
+    border:1px solid rgba(79,124,255,.28);border-radius:16px;
+    padding:11px 14px;font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word
+  }
+  .bubble-a{
+    align-self:stretch;background:var(--surface);border:1px solid var(--border);
+    border-radius:16px;padding:12px 15px;font-size:14.5px;line-height:1.75;
+    white-space:pre-wrap;word-break:break-word
+  }
+  .a-label{font-size:12px;font-weight:700;color:#93c5fd;margin-bottom:4px}
+  .a-actions{display:flex;gap:8px;margin-top:8px}
+  .mini-btn{border-radius:999px;padding:4px 11px;font-size:12px;color:var(--muted)}
+
+  .dock-bottom{
+    position:fixed;bottom:0;left:0;right:0;z-index:18;
+    background:linear-gradient(to top,var(--bg) 72%,transparent);
+    padding:10px 14px 12px;display:none
+  }
+  .dock-bottom.show{display:block}
+  .dock-in{max-width:680px;margin:0 auto}
+
+  .drawer-bg{
+    position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;
+    display:none;justify-content:flex-start
+  }
+  .drawer-bg.open{display:flex}
+  .drawer{
+    width:min(340px,90vw);height:100%;background:var(--surface);
+    padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto
+  }
+  .drawer-head{display:flex;align-items:center;justify-content:space-between}
+  .mail-box{
+    background:var(--surface-2);border-radius:14px;padding:12px;
+    display:flex;flex-direction:column;gap:8px
+  }
+  .mail-box input{border-radius:12px;padding:9px 12px;width:100%}
   .hint{font-size:11.5px;color:var(--muted);line-height:1.5}
-  .session-list{display:flex;flex-direction:column;gap:8px}
-  .session-item{background:var(--panel-2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-  .session-title{background:none;border:none;padding:0;text-align:right;font-size:13px;font-weight:700;border-radius:0}
-  .session-title:hover{background:none}
-  .session-sub{font-size:11px;color:var(--muted)}
-
-  .bottom{position:fixed;bottom:0;left:0;right:0;z-index:15;background:linear-gradient(to top,var(--bg) 78%,transparent);padding:10px 14px 14px}
-  .bottom-in{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
-  .box{background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-  #msgBox{width:100%;border:none;background:transparent;padding:4px;min-height:36px;max-height:120px;resize:none;font-size:15px;border-radius:0}
-  #msgBox:focus,input:focus,select:focus{outline:none}
-  .act-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .quick-bar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
-  .quick-bar::-webkit-scrollbar{display:none}
-  .q-btn{flex-shrink:0;padding:7px 12px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+  .hist-item{
+    background:var(--surface-2);border-radius:12px;padding:10px 12px;
+    display:flex;flex-direction:column;gap:4px;text-align:right
+  }
+  .hist-title{font-size:13px;font-weight:700}
+  .hist-date{font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
 
-<header class="top-hdr">
-  <div class="top-bar">
-    <div class="left-grp">
-      <button id="historyBtn" class="icon-btn" type="button" title="سجل المحادثات">☰</button>
-      <div class="brand"><div class="logo">B</div><span>Basidi.ai</span></div>
-      <span id="statusTag" class="chip">تلقائي • لغة تلقائية</span>
-    </div>
-    <div class="right-grp">
-      <button id="newBtn" class="icon-btn" type="button" title="محادثة جديدة">+</button>
-      <select id="engineSel" title="اختيار المولد أو السلسلة">
-        <option value="chain">سلسلة عالمية دائرية</option>
-        <option value="fastest">سباق الأسرع الآن</option>
-        <option value="custom">مولدات خاصة</option>
-        <option value="cn">مولدات صينية</option>
-        <option value="jp">مولدات يابانية</option>
-        <option value="ru">مولدات روسية</option>
-        <option value="de">مولدات ألمانية</option>
-        <option value="browser">مولد داخل المتصفح</option>
-        <option value="ext:vidogrid">مولد الفيديو (VidoGrid)</option>
-        <option value="ext:raphael">مولد الصور والفيديو (Raphael)</option>
-        <option value="ext:taaft">دليل المولدات المجانية</option>
-      </select>
-    </div>
+<header class="top-bar">
+  <div class="top-grp">
+    <button id="drawerBtn" class="pill-btn" type="button">☰ السجل</button>
+    <span id="statusLabel" class="status-txt">مستعد</span>
+  </div>
+  <div class="top-grp">
+    <button id="newChatBtn" class="pill-btn" type="button">+ جديد</button>
   </div>
 </header>
 
-<main id="stream" class="stream">
-  <div id="hero" class="hero">
-    <h1>Basidi.ai</h1>
-    <p>سلسلة تلقائية بين المولدات العالمية والخاصة مع تغيير تلقائي للغة</p>
+<main id="mainWrap" class="main-wrap">
+  <div id="heroArea" class="center-hero">
+    <h1 class="big-brand">BASIDI</h1>
 
-    <div class="sec-title">المولدات المتاحة</div>
-    <div class="gen-grid">
-      <button class="gen-card" type="button" data-mode="chain">
-        <span class="gen-name">سلسلة المولدات العالمية</span>
-        <span class="gen-desc">تناوب تلقائي بين مولدات صينية، يابانية، روسية، ألمانية وخاصة</span>
-      </button>
-      <a class="gen-card" href="https://vidogrid.ai/app/video-gen/grok" target="_blank" rel="noopener">
-        <span class="gen-name">مولد الفيديو (VidoGrid)</span>
-        <span class="gen-desc">إنشاء مقاطع فيديو بالذكاء الاصطناعي</span>
-      </a>
-      <a class="gen-card" href="https://raphael.app/app?mode=video-image&historyId=b36303a1-0642-40b4-97e5-a2c5dfdacdef&historyScope=all" target="_blank" rel="noopener">
-        <span class="gen-name">مولد الصور والفيديو (Raphael)</span>
-        <span class="gen-desc">توليد صور ومشاهد بصرية متنوعة</span>
-      </a>
-      <a class="gen-card" href="https://free.theresanaiforthat.com/" target="_blank" rel="noopener">
-        <span class="gen-name">دليل المولدات المجانية</span>
-        <span class="gen-desc">استكشاف مولدات وأدوات ذكاء اصطناعي مجانية</span>
-      </a>
-    </div>
-
-    <div class="cards">
-      <button class="q-card" type="button">رتّب لي هذه الفكرة في نقاط واضحة</button>
-      <button class="q-card" type="button">Explique cette idée simplement</button>
-      <button class="q-card" type="button">Explain this idea in simple steps</button>
-      <button class="q-card" type="button">Объясни эту идею простыми словами</button>
-    </div>
-  </div>
-</main>
-
-<div id="sideBackdrop" class="side-backdrop">
-  <aside class="side-panel">
-    <div class="side-top">
-      <strong>سجل المحادثات</strong>
-      <button id="closeSideBtn" type="button">إغلاق</button>
-    </div>
-    <div class="acc-box">
-      <div class="hint">اكتب بريدك الإلكتروني لحفظ محادثاتك والرجوع إليها بسهولة:</div>
-      <input id="userMailInput" type="email" placeholder="البريد الإلكتروني (اختياري)"/>
-      <button id="saveMailBtn" class="send-btn" type="button">حفظ الحساب</button>
-      <div id="mailMsg" class="hint"></div>
-    </div>
-    <div id="sessionList" class="session-list"></div>
-  </aside>
-</div>
-
-<footer class="bottom">
-  <div class="bottom-in">
-    <div class="box">
-      <textarea id="msgBox" rows="1" placeholder="اكتب بأي لغة وسيجيبك Basidi.ai بنفس اللغة..."></textarea>
-      <div class="act-row">
-        <span id="langChip" class="chip">اللغة: تلقائي</span>
-        <button id="sendBtn" class="send-btn" type="button">إرسال</button>
+    <div class="composer-card">
+      <textarea id="promptInput" rows="2" placeholder="اكتب سؤالك أو اطلب أي فكرة من Basidi.ai..."></textarea>
+      <div class="composer-foot">
+        <div class="foot-left">
+          <button id="attachBtn" class="circle-act" type="button" title="إضافة سياق أو نص">+</button>
+          <div class="mode-switch">
+            <button id="modeFast" class="mode-btn active" type="button">فوري</button>
+            <button id="modeDeep" class="mode-btn" type="button">معمّق</button>
+          </div>
+        </div>
+        <div class="foot-right">
+          <button id="micBtn" class="mic-btn" type="button" title="إدخال صوتي">🎤</button>
+          <button id="sendBtn" class="send-circle" type="button" title="إرسال">↑</button>
+        </div>
       </div>
     </div>
-    <div class="quick-bar">
-      <a class="q-btn" href="https://vidogrid.ai/app/video-gen/grok" target="_blank" rel="noopener">VidoGrid فيديو</a>
-      <a class="q-btn" href="https://raphael.app/app?mode=video-image&historyId=b36303a1-0642-40b4-97e5-a2c5dfdacdef&historyScope=all" target="_blank" rel="noopener">Raphael صور وفيديو</a>
-      <a class="q-btn" href="https://free.theresanaiforthat.com/" target="_blank" rel="noopener">أدوات AI مجانية</a>
-      <button id="voiceBtn" class="q-btn" type="button">قراءة آخر رد بصوت</button>
-      <button id="clearBtn" class="q-btn" type="button">مسح المحادثة</button>
+
+    <div class="sub-panel">
+      <div class="sub-row">
+        <button id="projBtn" class="sub-action" type="button">📁 محادثة جديدة</button>
+        <button id="toolsBtn" class="sub-action" type="button">🧩 أدوات سريعة</button>
+      </div>
+    </div>
+
+    <div class="chips-row">
+      <button class="chip-btn" type="button" data-prompt="صمّم لي فكرة ثلاثية الأبعاد أو مشهد إبداعي مفصل">🧊 ثلاثي الأبعاد</button>
+      <button class="chip-btn" type="button" data-prompt="رتّب لي عرضاً تقديمياً أو شرائح منظمة في نقاط">📊 شرائح وعرض</button>
+      <button class="chip-btn" type="button" data-prompt="لخّص لي هذا الموضوع بوضوح وبأسلوب سلس">✂️ تلخيص سريع</button>
+    </div>
+
+    <button id="inspireBtn" class="inspire-link" type="button">💡 استكشاف أفكار وإلهام</button>
+  </div>
+
+  <div id="chatStream" class="chat-stream"></div>
+</main>
+
+<div id="dockBottom" class="dock-bottom">
+  <div class="dock-in">
+    <div class="composer-card">
+      <textarea id="dockInput" rows="1" placeholder="اسأل Basidi.ai..."></textarea>
+      <div class="composer-foot">
+        <div class="foot-left">
+          <button id="dockNewBtn" class="circle-act" type="button" title="محادثة جديدة">+</button>
+          <span class="status-txt">Basidi.ai</span>
+        </div>
+        <div class="foot-right">
+          <button id="dockSendBtn" class="send-circle ready" type="button" title="إرسال">↑</button>
+        </div>
+      </div>
     </div>
   </div>
-</footer>
+</div>
+
+<div id="drawerBg" class="drawer-bg">
+  <aside class="drawer">
+    <div class="drawer-head">
+      <strong>السجل</strong>
+      <button id="closeDrawerBtn" class="pill-btn" type="button">إغلاق</button>
+    </div>
+    <div class="mail-box">
+      <div class="hint">البريد الإلكتروني لحفظ المحادثات (اختياري):</div>
+      <input id="emailField" type="email" placeholder="example@mail.com"/>
+      <button id="saveEmailBtn" class="pill-btn" type="button">حفظ</button>
+      <div id="emailSavedMsg" class="hint"></div>
+    </div>
+    <div id="histList" class="chat-stream"></div>
+  </aside>
+</div>
 
 <script type="module">
 const $ = id => document.getElementById(id);
 
-const STORE_KEY = "basidi_global_chain_v1";
+const STORE_KEY = "basidi_kimi_style_v1";
 const AI_CONFIG = {
   endpoint: "https://openrouter.ai/api/v1/chat/completions",
   apiKey: "sk-or-v1-50c...158",
-  // مولدات خاصة بك يمكنك إضافة أي معرّف نموذج خاص هنا
-  customModels: [
-    { id: "priv_1", label: "خاص 1", model: "openrouter/free", cooldownMs: 8 * 60 * 1000 }
+  // السلسلة الدائرية تعمل في الخفاء (Kimi + باقي النماذج)
+  hiddenChain: [
+    { id: "kimi_main", model: "moonshotai/kimi-k2:free", cooldownMs: 10 * 60 * 1000 },
+    { id: "kimi_think", model: "moonshotai/kimi-vl-a3b-thinking:free", cooldownMs: 10 * 60 * 1000 },
+    { id: "qwen_cn", model: "qwen/qwen-2.5-72b-instruct:free", cooldownMs: 10 * 60 * 1000 },
+    { id: "ds_cn", model: "deepseek/deepseek-chat-v3-0324:free", cooldownMs: 10 * 60 * 1000 },
+    { id: "llama_ru", model: "meta-llama/llama-3.3-70b-instruct:free", cooldownMs: 10 * 60 * 1000 },
+    { id: "mistral_de", model: "mistralai/mistral-7b-instruct:free", cooldownMs: 10 * 60 * 1000 },
+    { id: "or_free", model: "openrouter/free", cooldownMs: 10 * 60 * 1000 }
   ],
-  // مولدات صينية، يابانية، روسية، ألمانية وعالمية في سلسلة دائرية
-  groups: {
-    cn: [
-      { id: "cn_1", label: "صيني (Qwen)", model: "qwen/qwen-2.5-72b-instruct:free", cooldownMs: 10 * 60 * 1000 },
-      { id: "cn_2", label: "صيني (DeepSeek)", model: "deepseek/deepseek-chat-v3-0324:free", cooldownMs: 10 * 60 * 1000 }
-    ],
-    jp: [
-      { id: "jp_1", label: "ياباني/آسيوي", model: "qwen/qwen-2.5-72b-instruct:free", cooldownMs: 10 * 60 * 1000 },
-      { id: "jp_2", label: "آسيوي سريع", model: "openrouter/free", cooldownMs: 10 * 60 * 1000 }
-    ],
-    ru: [
-      { id: "ru_1", label: "روسي/متعدد", model: "meta-llama/llama-3.3-70b-instruct:free", cooldownMs: 10 * 60 * 1000 },
-      { id: "ru_2", label: "روسي احتياطي", model: "openrouter/free", cooldownMs: 10 * 60 * 1000 }
-    ],
-    de: [
-      { id: "de_1", label: "ألماني/أوروبي (Mistral)", model: "mistralai/mistral-7b-instruct:free", cooldownMs: 10 * 60 * 1000 },
-      { id: "de_2", label: "أوروبي احتياطي", model: "openrouter/free", cooldownMs: 10 * 60 * 1000 }
-    ]
-  },
-  externalTools: {
-    "ext:vidogrid": { name: "VidoGrid", url: "https://vidogrid.ai/app/video-gen/grok" },
-    "ext:taaft": { name: "There's An AI For That", url: "https://free.theresanaiforthat.com/" },
-    "ext:raphael": { name: "Raphael AI", url: "https://raphael.app/app?mode=video-image&historyId=b36303a1-0642-40b4-97e5-a2c5dfdacdef&historyScope=all" }
-  }
+  quickLinks: [
+    "https://vidogrid.ai/app/video-gen/grok",
+    "https://raphael.app/app?mode=video-image&historyId=b36303a1-0642-40b4-97e5-a2c5dfdacdef&historyScope=all",
+    "https://free.theresanaiforthat.com/"
+  ]
 };
-
-function buildAllChain(){
-  return [
-    ...AI_CONFIG.customModels,
-    ...AI_CONFIG.groups.cn,
-    ...AI_CONFIG.groups.jp,
-    ...AI_CONFIG.groups.ru,
-    ...AI_CONFIG.groups.de,
-    { id: "global_free", label: "عالمي مجاني", model: "openrouter/free", cooldownMs: 10 * 60 * 1000 }
-  ];
-}
 
 let state = {
   email: "",
   sessions: [],
   cursor: 0,
-  blockedUntil: {}
+  blockedUntil: {},
+  deepMode: false
 };
 
 try {
-  const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+  const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
   state = {
-    email: parsed.email || "",
-    sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-    cursor: Number.isInteger(parsed.cursor) ? parsed.cursor : 0,
-    blockedUntil: parsed.blockedUntil && typeof parsed.blockedUntil === "object" ? parsed.blockedUntil : {}
+    email: raw.email || "",
+    sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
+    cursor: Number.isInteger(raw.cursor) ? raw.cursor : 0,
+    blockedUntil: raw.blockedUntil && typeof raw.blockedUntil === "object" ? raw.blockedUntil : {},
+    deepMode: Boolean(raw.deepMode)
   };
 } catch {}
 
-let currentId = state.sessions[0]?.id || ("s_" + Date.now());
+let currentSessionId = state.sessions[0]?.id || ("chat_" + Date.now());
 let messages = Array.isArray(state.sessions[0]?.messages) ? [...state.sessions[0].messages] : [];
 let busy = false;
-let ctrl = null;
-let webEngine = null;
-let localReady = false;
+let controller = null;
 
-$("userMailInput").value = state.email;
+$("emailField").value = state.email;
+syncModeUI();
+updateSendButtonState();
+
+function saveState(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+function setStatus(msg, isError = false){
+  $("statusLabel").textContent = msg;
+  $("statusLabel").style.color = isError ? "#fca5a5" : "var(--muted)";
+}
+
+function syncModeUI(){
+  $("modeFast").classList.toggle("active", !state.deepMode);
+  $("modeDeep").classList.toggle("active", state.deepMode);
+}
 
 function detectLanguage(text = ""){
-  if(/[\u0600-\u06FF]/.test(text)) return { code: "ar", voice: "ar-SA", dir: "rtl", name: "العربية" };
-  if(/[\u0400-\u04FF]/.test(text)) return { code: "ru", voice: "ru-RU", dir: "ltr", name: "الروسية" };
-  if(/[\u3040-\u30FF]/.test(text)) return { code: "ja", voice: "ja-JP", dir: "ltr", name: "اليابانية" };
-  if(/[\u4E00-\u9FFF]/.test(text)) return { code: "zh", voice: "zh-CN", dir: "ltr", name: "الصينية" };
-  if(/[äöüßÄÖÜ]/.test(text)) return { code: "de", voice: "de-DE", dir: "ltr", name: "الألمانية" };
-  if(/[àâçéèêëîïôùûüÿæœÀÂÇÉÈÊËÎÏÔÙÛÜŸÆŒ]/.test(text)) return { code: "fr", voice: "fr-FR", dir: "ltr", name: "الفرنسية" };
-  return { code: "en", voice: "en-US", dir: "ltr", name: "الإنجليزية" };
+  if(/[\u0600-\u06FF]/.test(text)) return { code: "ar", voice: "ar-SA", dir: "rtl", name: "Arabic" };
+  if(/[\u0400-\u04FF]/.test(text)) return { code: "ru", voice: "ru-RU", dir: "ltr", name: "Russian" };
+  if(/[\u3040-\u30FF]/.test(text)) return { code: "ja", voice: "ja-JP", dir: "ltr", name: "Japanese" };
+  if(/[\u4E00-\u9FFF]/.test(text)) return { code: "zh", voice: "zh-CN", dir: "ltr", name: "Chinese" };
+  if(/[äöüßÄÖÜ]/.test(text)) return { code: "de", voice: "de-DE", dir: "ltr", name: "German" };
+  if(/[àâçéèêëîïôùûüÿæœÀÂÇÉÈÊËÎÏÔÙÛÜŸÆŒ]/.test(text)) return { code: "fr", voice: "fr-FR", dir: "ltr", name: "French" };
+  return { code: "en", voice: "en-US", dir: "ltr", name: "English" };
 }
 
 function applyAutoLanguage(text){
   const lang = detectLanguage(text);
   document.documentElement.lang = lang.code;
   document.documentElement.dir = lang.dir;
-  $("langChip").textContent = "اللغة: " + lang.name;
   return lang;
-}
-
-function setStatus(txt, isErr = false){
-  const el = $("statusTag");
-  el.textContent = txt;
-  el.style.color = isErr ? "#fca5a5" : "var(--muted)";
-}
-
-function saveState(){
-  localStorage.setItem(STORE_KEY, JSON.stringify(state));
 }
 
 function cleanExpiredCooldowns(now = Date.now()){
@@ -302,192 +357,158 @@ function cleanExpiredCooldowns(now = Date.now()){
   if(changed) saveState();
 }
 
-function tripCooldown(node, cooldownMs = 10 * 60 * 1000){
-  state.blockedUntil[node.id] = Date.now() + cooldownMs;
+function tripCooldown(node){
+  state.blockedUntil[node.id] = Date.now() + node.cooldownMs;
   saveState();
 }
 
-function getPoolForMode(mode){
-  if(mode === "custom") return [...AI_CONFIG.customModels, ...buildAllChain()];
-  if(AI_CONFIG.groups[mode]) return [...AI_CONFIG.groups[mode], ...buildAllChain()];
-  return buildAllChain();
-}
-
-function getOrderedAvailableNodes(mode = "chain"){
+function getOrderedChain(){
   const now = Date.now();
   cleanExpiredCooldowns(now);
-  const pool = getPoolForMode(mode);
+  const pool = AI_CONFIG.hiddenChain;
   const total = pool.length;
   const start = ((state.cursor % total) + total) % total;
-
   const rotated = [];
   for(let i = 0; i < total; i++){
     rotated.push(pool[(start + i) % total]);
   }
-
-  const ready = rotated.filter(n => !state.blockedUntil[n.id] || state.blockedUntil[n.id] <= now);
-  if(ready.length) return ready;
-
-  return [...rotated].sort((a, b) => (state.blockedUntil[a.id] || 0) - (state.blockedUntil[b.id] || 0));
+  const available = rotated.filter(n => !state.blockedUntil[n.id] || state.blockedUntil[n.id] <= now);
+  return available.length ? available : [...rotated].sort((a,b) => (state.blockedUntil[a.id]||0) - (state.blockedUntil[b.id]||0));
 }
 
 function saveSession(){
   if(!messages.length) return;
-  const title = (messages.find(m => m.role === "user")?.content || "محادثة").slice(0, 45);
-  const item = {
-    id: currentId,
+  const title = (messages.find(m => m.role === "user")?.content || "محادثة").slice(0, 44);
+  const entry = {
+    id: currentSessionId,
     email: state.email || "",
     title,
     date: new Date().toLocaleString("ar"),
     messages
   };
-  const idx = state.sessions.findIndex(s => s.id === currentId);
-  if(idx >= 0) state.sessions[idx] = item;
-  else state.sessions.unshift(item);
+  const idx = state.sessions.findIndex(s => s.id === currentSessionId);
+  if(idx >= 0) state.sessions[idx] = entry;
+  else state.sessions.unshift(entry);
   state.sessions = state.sessions.slice(0, 30);
   saveState();
-  renderSessions();
+  renderHistory();
 }
 
-function renderSessions(){
-  const box = $("sessionList");
+function renderHistory(){
+  const box = $("histList");
   box.innerHTML = "";
   if(!state.sessions.length){
-    box.innerHTML = `<div class="session-sub">لا توجد محادثات محفوظة بعد.</div>`;
+    box.innerHTML = `<div class="hint">لا توجد محادثات محفوظة بعد.</div>`;
     return;
   }
   state.sessions.forEach(s => {
-    const item = document.createElement("div");
-    item.className = "session-item";
-
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "session-title";
-    btn.textContent = s.title;
+    btn.className = "hist-item";
+    btn.innerHTML = `<div class="hist-title">${s.title}</div><div class="hist-date">${s.date || ""}</div>`;
     btn.onclick = () => {
-      currentId = s.id;
+      currentSessionId = s.id;
       messages = Array.isArray(s.messages) ? [...s.messages] : [];
-      renderConversation(messages);
-      $("sideBackdrop").classList.remove("show");
-      setStatus("تم استرجاع المحادثة");
+      showChatView();
+      renderMessages(messages);
+      $("drawerBg").classList.remove("open");
+      setStatus("مستعد");
     };
-
-    const sub = document.createElement("div");
-    sub.className = "session-sub";
-    sub.textContent = (s.email ? s.email + " • " : "") + (s.date || "");
-
-    item.append(btn, sub);
-    box.appendChild(item);
+    box.appendChild(btn);
   });
 }
 
-function createQABlock(questionText, answerText = "...", badgeText = ""){
-  $("hero")?.remove();
+function showChatView(){
+  $("heroArea").style.display = "none";
+  $("dockBottom").classList.add("show");
+  $("mainWrap").style.paddingBottom = "155px";
+}
 
-  const block = document.createElement("div");
-  block.className = "qa-block";
+function showHeroView(){
+  $("heroArea").style.display = "flex";
+  $("dockBottom").classList.remove("show");
+  $("mainWrap").style.paddingBottom = "40px";
+}
 
-  const qDiv = document.createElement("div");
-  qDiv.className = "turn me";
-  qDiv.textContent = questionText;
+function appendPair(questionText, answerText = "قيد المعالجة..."){
+  showChatView();
+  const pair = document.createElement("div");
+  pair.className = "qa-pair";
 
-  const aDiv = document.createElement("div");
-  aDiv.className = "turn bot";
+  const qEl = document.createElement("div");
+  qEl.className = "bubble-q";
+  qEl.textContent = questionText;
 
-  const lblRow = document.createElement("div");
-  lblRow.className = "lbl-row";
+  const aEl = document.createElement("div");
+  aEl.className = "bubble-a";
 
   const lbl = document.createElement("div");
-  lbl.className = "lbl";
+  lbl.className = "a-label";
   lbl.textContent = "Basidi.ai";
-
-  const badge = document.createElement("span");
-  badge.className = "badge";
-  badge.textContent = badgeText || "تلقائي";
-
-  lblRow.append(lbl, badge);
 
   const body = document.createElement("div");
   body.textContent = answerText;
 
-  const row = document.createElement("div");
-  row.className = "tools-row";
+  const actions = document.createElement("div");
+  actions.className = "a-actions";
 
-  const cp = document.createElement("button");
-  cp.type = "button";
-  cp.className = "tiny-btn";
-  cp.textContent = "نسخ";
-  cp.onclick = async () => {
+  const copyBtn = document.createElement("button");
+  copyBtn.type = "button";
+  copyBtn.className = "mini-btn";
+  copyBtn.textContent = "نسخ";
+  copyBtn.onclick = async () => {
     try{
       await navigator.clipboard.writeText(body.textContent);
-      cp.textContent = "تم النسخ";
-      setTimeout(() => cp.textContent = "نسخ", 1200);
+      copyBtn.textContent = "تم النسخ";
+      setTimeout(() => copyBtn.textContent = "نسخ", 1200);
     }catch{}
   };
 
-  const sp = document.createElement("button");
-  sp.type = "button";
-  sp.className = "tiny-btn";
-  sp.textContent = "صوت";
-  sp.onclick = () => speakText(body.textContent);
+  const speakBtn = document.createElement("button");
+  speakBtn.type = "button";
+  speakBtn.className = "mini-btn";
+  speakBtn.textContent = "صوت";
+  speakBtn.onclick = () => speakReply(body.textContent);
 
-  row.append(cp, sp);
-  aDiv.append(lblRow, body, row);
-  block.append(qDiv, aDiv);
-
-  $("stream").appendChild(block);
-  block.scrollIntoView({ behavior: "smooth", block: "end" });
-
-  return { body, badge };
+  actions.append(copyBtn, speakBtn);
+  aEl.append(lbl, body, actions);
+  pair.append(qEl, aEl);
+  $("chatStream").appendChild(pair);
+  pair.scrollIntoView({ behavior: "smooth", block: "end" });
+  return body;
 }
 
-function renderConversation(list){
-  $("stream").innerHTML = "";
-  if(!list.length) return;
+function renderMessages(list){
+  $("chatStream").innerHTML = "";
   for(let i = 0; i < list.length; i++){
     if(list[i].role === "user"){
-      const nextBot = list[i + 1]?.role === "assistant" ? list[i + 1] : null;
-      createQABlock(
-        list[i].content,
-        nextBot ? nextBot.content : "...",
-        nextBot?.model || "جاهز"
-      );
-      if(nextBot) i++;
+      const next = list[i + 1]?.role === "assistant" ? list[i + 1].content : "قيد المعالجة...";
+      appendPair(list[i].content, next);
+      if(list[i + 1]?.role === "assistant") i++;
     }
   }
 }
 
-function speakText(txt){
-  if(!txt || !("speechSynthesis" in window)) return;
-  const lang = detectLanguage(txt);
+function speakReply(text){
+  if(!text || !("speechSynthesis" in window)) return;
+  const lang = detectLanguage(text);
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt);
-  u.lang = lang.voice;
-  speechSynthesis.speak(u);
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = lang.voice;
+  speechSynthesis.speak(utt);
 }
 
-async function ensureBrowserModel(){
-  if(localReady && webEngine) return webEngine;
-  setStatus("جاري تجهيز مولد المتصفح...");
-  const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm");
-  webEngine = await CreateMLCEngine("Qwen2.5-0.5B-Instruct-q4f16_1-MLC", {
-    initProgressCallback: ({ text }) => {
-      if(text) setStatus(text.slice(0, 30));
-    }
-  });
-  localReady = true;
-  return webEngine;
+function buildPayloadMessages(chatList, lang){
+  const depthHint = state.deepMode
+    ? "Provide a thorough, structured, and well-reasoned answer."
+    : "Provide a clear, direct, and concise answer.";
+  return [
+    { role: "system", content: `Always respond in ${lang.name}. ${depthHint}` },
+    ...chatList
+  ];
 }
 
-function buildLangGuidedMessages(chatMessages, lang){
-  const sysMsg = {
-    role: "system",
-    content: `Always respond clearly in ${lang.name} (${lang.code}) matching the user's language.`
-  };
-  return [sysMsg, ...chatMessages];
-}
-
-async function callSingleModel(model, chatMessages, lang, signal){
+async function queryModel(model, chatList, lang, signal){
   const headers = {
     "Content-Type": "application/json",
     "HTTP-Referer": location.origin || "https://basidibloge.github.io",
@@ -497,259 +518,231 @@ async function callSingleModel(model, chatMessages, lang, signal){
     headers["Authorization"] = "Bearer " + AI_CONFIG.apiKey;
   }
 
-  const r = await fetch(AI_CONFIG.endpoint, {
+  const res = await fetch(AI_CONFIG.endpoint, {
     method: "POST",
     headers,
     signal,
     body: JSON.stringify({
       model,
-      messages: buildLangGuidedMessages(chatMessages, lang)
+      messages: buildPayloadMessages(chatList, lang)
     })
   });
 
-  if(!r.ok){
-    let msg = "تعذر الحصول على رد حالياً";
+  if(!res.ok){
+    let errMsg = "تعذر الحصول على رد";
     try{
-      const j = await r.json();
-      msg = j?.error?.message || msg;
+      const data = await res.json();
+      errMsg = data?.error?.message || errMsg;
     }catch{}
-    throw new Error(msg);
+    throw new Error(errMsg);
   }
 
-  const d = await r.json();
-  const text = (d?.choices?.[0]?.message?.content || d?.reply || "").trim();
-  if(!text) throw new Error("رد فارغ");
-  return text;
+  const json = await res.json();
+  const content = (json?.choices?.[0]?.message?.content || json?.reply || "").trim();
+  if(!content) throw new Error("رد فارغ");
+  return content;
 }
 
-async function runChain(mode, chatMessages, lang, signal){
-  const candidates = getOrderedAvailableNodes(mode);
-  const allPool = buildAllChain();
-  let lastErr = null;
+async function runHiddenRotation(chatList, lang, signal){
+  const candidates = getOrderedChain();
+  const pool = AI_CONFIG.hiddenChain;
+  let lastError = null;
 
   for(const node of candidates){
     if(signal.aborted) throw new DOMException("Aborted", "AbortError");
     try{
-      setStatus(`${node.label} • ${lang.name}`);
-      const text = await callSingleModel(node.model, chatMessages, lang, signal);
-      const idx = allPool.findIndex(x => x.id === node.id);
+      const reply = await queryModel(node.model, chatList, lang, signal);
+      const idx = pool.findIndex(item => item.id === node.id);
       if(idx >= 0){
-        state.cursor = (idx + 1) % allPool.length;
+        state.cursor = (idx + 1) % pool.length;
         saveState();
       }
-      return { text, source: node.label };
-    }catch(e){
-      if(e.name === "AbortError") throw e;
-      lastErr = e;
-      tripCooldown(node, node.cooldownMs);
+      return reply;
+    }catch(err){
+      if(err.name === "AbortError") throw err;
+      lastError = err;
+      tripCooldown(node);
     }
   }
-
-  throw lastErr || new Error("جميع المولدات في فترة انتظار مؤقتة");
+  throw lastError || new Error("تعذر الوصول حالياً");
 }
 
-async function raceAvailable(mode, chatMessages, lang, parentSignal){
-  const candidates = getOrderedAvailableNodes(mode);
-  const localCtrl = new AbortController();
-  const onAbort = () => localCtrl.abort();
-  parentSignal.addEventListener("abort", onAbort, { once: true });
-
-  try{
-    const tasks = candidates.map(async node => {
-      try{
-        const text = await callSingleModel(node.model, chatMessages, lang, localCtrl.signal);
-        return { text, source: node.label, node };
-      }catch(e){
-        if(e.name !== "AbortError") tripCooldown(node, node.cooldownMs);
-        throw e;
-      }
-    });
-    const win = await Promise.any(tasks);
-    localCtrl.abort();
-    return { text: win.text, source: win.source };
-  }catch(aggErr){
-    if(parentSignal.aborted) throw new DOMException("Aborted", "AbortError");
-    const firstErr = aggErr?.errors?.find(Boolean);
-    throw firstErr || new Error("تعذر وصول أي مولد حالياً");
-  }finally{
-    parentSignal.removeEventListener("abort", onAbort);
-  }
+function updateSendButtonState(){
+  const activeText = ($("heroArea").style.display !== "none" ? $("promptInput").value : $("dockInput").value).trim();
+  const hasText = Boolean(activeText);
+  $("sendBtn").classList.toggle("ready", hasText && !busy);
+  $("dockSendBtn").classList.toggle("ready", hasText && !busy);
 }
 
-$("engineSel").addEventListener("change", () => {
-  const val = $("engineSel").value;
-  const tool = AI_CONFIG.externalTools[val];
-  if(tool){
-    window.open(tool.url, "_blank", "noopener");
-    $("engineSel").value = "chain";
-    setStatus("تم فتح " + tool.name);
-  }
-});
-
-$("msgBox").addEventListener("input", () => {
-  if($("msgBox").value.trim()){
-    applyAutoLanguage($("msgBox").value);
-  }
-});
-
-async function send(){
+async function handleSend(fromDock = false){
   if(busy){
-    ctrl?.abort();
+    controller?.abort();
     return;
   }
-  const prompt = $("msgBox").value.trim();
-  if(!prompt) return;
+  const inputEl = fromDock ? $("dockInput") : $("promptInput");
+  const text = inputEl.value.trim();
+  if(!text) return;
 
-  const lang = applyAutoLanguage(prompt);
+  const lang = applyAutoLanguage(text);
+  inputEl.value = "";
+  updateSendButtonState();
 
-  $("msgBox").value = "";
-  $("msgBox").style.height = "36px";
-
-  const { body: out, badge } = createQABlock(prompt, "جاري تمرير السؤال في السلسلة...", lang.name);
-  messages.push({ role: "user", content: prompt });
+  const replyBox = appendPair(text, "قيد المعالجة...");
+  messages.push({ role: "user", content: text });
   saveSession();
 
   busy = true;
-  $("sendBtn").textContent = "إيقاف";
-  $("sendBtn").classList.remove("send-btn");
-  $("sendBtn").classList.add("stop-btn");
-  ctrl = new AbortController();
-
-  const mode = $("engineSel").value;
+  controller = new AbortController();
+  setStatus("قيد المعالجة...");
+  $("sendBtn").textContent = "■";
+  $("sendBtn").classList.add("stop");
+  $("dockSendBtn").textContent = "■";
+  $("dockSendBtn").classList.add("stop");
 
   try{
-    let result = { text: "", source: "تلقائي" };
-
-    if(mode === "browser"){
-      const engine = await ensureBrowserModel();
-      const res = await engine.chat.completions.create({
-        messages: buildLangGuidedMessages(messages, lang),
-        stream: false
-      });
-      result = {
-        text: (res?.choices?.[0]?.message?.content || "").trim(),
-        source: "مولد المتصفح"
-      };
-    }else if(mode === "fastest"){
-      result = await raceAvailable(mode, messages, lang, ctrl.signal);
-    }else{
-      result = await runChain(mode, messages, lang, ctrl.signal);
-    }
-
-    out.textContent = result.text || "لم يصل رد واضح، جرّب إعادة الإرسال.";
-    badge.textContent = `${result.source} • ${lang.name}`;
-    messages.push({ role: "assistant", content: out.textContent, model: badge.textContent });
+    const answer = await runHiddenRotation(messages, lang, controller.signal);
+    replyBox.textContent = answer || "لم يصل رد واضح، جرّب مرة أخرى.";
+    messages.push({ role: "assistant", content: replyBox.textContent });
     saveSession();
-    setStatus(`سلسلة نشطة • ${lang.name}`);
+    setStatus("مستعد");
   }catch(err){
     if(err.name === "AbortError"){
-      out.textContent = "تم إيقاف الرد.";
-      badge.textContent = "متوقف";
-      setStatus("متوقف");
+      replyBox.textContent = "تم الإيقاف.";
+      setStatus("مستعد");
     }else{
-      out.textContent = "تعذر إتمام الطلب الآن: " + err.message;
-      badge.textContent = "تنبيه";
+      replyBox.textContent = "تعذر إتمام الطلب الآن: " + err.message;
       setStatus("حاول مرة أخرى", true);
     }
   }finally{
     busy = false;
-    ctrl = null;
-    $("sendBtn").textContent = "إرسال";
-    $("sendBtn").classList.remove("stop-btn");
-    $("sendBtn").classList.add("send-btn");
+    controller = null;
+    $("sendBtn").textContent = "↑";
+    $("sendBtn").classList.remove("stop");
+    $("dockSendBtn").textContent = "↑";
+    $("dockSendBtn").classList.remove("stop");
+    updateSendButtonState();
   }
 }
 
-function bindHeroActions(){
-  document.querySelectorAll(".q-card").forEach(btn => {
-    btn.onclick = () => {
-      $("msgBox").value = btn.textContent;
-      applyAutoLanguage(btn.textContent);
-      $("msgBox").focus();
-    };
-  });
-  document.querySelectorAll("button.gen-card[data-mode]").forEach(btn => {
-    btn.onclick = () => {
-      $("engineSel").value = btn.dataset.mode;
-      $("msgBox").focus();
-      setStatus("سلسلة نشطة");
-    };
-  });
-}
+$("modeFast").onclick = () => {
+  state.deepMode = false;
+  saveState();
+  syncModeUI();
+};
+$("modeDeep").onclick = () => {
+  state.deepMode = true;
+  saveState();
+  syncModeUI();
+};
 
-bindHeroActions();
+$("promptInput").addEventListener("input", () => {
+  if($("promptInput").value.trim()) applyAutoLanguage($("promptInput").value);
+  updateSendButtonState();
+});
+$("dockInput").addEventListener("input", () => {
+  if($("dockInput").value.trim()) applyAutoLanguage($("dockInput").value);
+  updateSendButtonState();
+});
 
-if(messages.length){
-  renderConversation(messages);
-}
-
-$("sendBtn").onclick = send;
-$("msgBox").addEventListener("keydown", e => {
+$("promptInput").addEventListener("keydown", e => {
   if(e.key === "Enter" && !e.shiftKey){
     e.preventDefault();
-    send();
+    handleSend(false);
+  }
+});
+$("dockInput").addEventListener("keydown", e => {
+  if(e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    handleSend(true);
   }
 });
 
-$("newBtn").onclick = () => {
-  currentId = "s_" + Date.now();
+$("sendBtn").onclick = () => handleSend(false);
+$("dockSendBtn").onclick = () => handleSend(true);
+
+document.querySelectorAll(".chip-btn").forEach(btn => {
+  btn.onclick = () => {
+    $("promptInput").value = btn.dataset.prompt;
+    applyAutoLanguage(btn.dataset.prompt);
+    updateSendButtonState();
+    $("promptInput").focus();
+  };
+});
+
+$("attachBtn").onclick = () => {
+  $("promptInput").focus();
+};
+
+$("toolsBtn").onclick = () => {
+  const link = AI_CONFIG.quickLinks[0];
+  window.open(link, "_blank", "noopener");
+};
+
+$("inspireBtn").onclick = () => {
+  $("promptInput").value = "اقترح لي 4 أفكار عملية ومبتكرة للبدء اليوم";
+  applyAutoLanguage($("promptInput").value);
+  updateSendButtonState();
+  $("promptInput").focus();
+};
+
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(SpeechRec){
+  const rec = new SpeechRec();
+  rec.interimResults = false;
+  rec.onresult = ev => {
+    const transcript = ev.results?.[0]?.[0]?.transcript || "";
+    if(transcript){
+      $("promptInput").value = transcript;
+      applyAutoLanguage(transcript);
+      updateSendButtonState();
+    }
+  };
+  rec.onend = () => $("micBtn").classList.remove("listening");
+  $("micBtn").onclick = () => {
+    rec.lang = detectLanguage($("promptInput").value).voice;
+    $("micBtn").classList.add("listening");
+    rec.start();
+  };
+}else{
+  $("micBtn").onclick = () => {
+    const last = [...messages].reverse().find(m => m.role === "assistant")?.content;
+    speakReply(last);
+  };
+}
+
+function resetNewSession(){
+  currentSessionId = "chat_" + Date.now();
   messages = [];
-  $("stream").innerHTML = `
-    <div id="hero" class="hero">
-      <h1>Basidi.ai</h1>
-      <p>سلسلة تلقائية بين المولدات العالمية والخاصة مع تغيير تلقائي للغة</p>
-      <div class="sec-title">المولدات المتاحة</div>
-      <div class="gen-grid">
-        <button class="gen-card" type="button" data-mode="chain">
-          <span class="gen-name">سلسلة المولدات العالمية</span>
-          <span class="gen-desc">تناوب تلقائي بين مولدات صينية، يابانية، روسية، ألمانية وخاصة</span>
-        </button>
-        <a class="gen-card" href="https://vidogrid.ai/app/video-gen/grok" target="_blank" rel="noopener">
-          <span class="gen-name">مولد الفيديو (VidoGrid)</span>
-          <span class="gen-desc">إنشاء مقاطع فيديو بالذكاء الاصطناعي</span>
-        </a>
-        <a class="gen-card" href="https://raphael.app/app?mode=video-image&historyId=b36303a1-0642-40b4-97e5-a2c5dfdacdef&historyScope=all" target="_blank" rel="noopener">
-          <span class="gen-name">مولد الصور والفيديو (Raphael)</span>
-          <span class="gen-desc">توليد صور ومشاهد بصرية متنوعة</span>
-        </a>
-        <a class="gen-card" href="https://free.theresanaiforthat.com/" target="_blank" rel="noopener">
-          <span class="gen-name">دليل المولدات المجانية</span>
-          <span class="gen-desc">استكشاف مولدات وأدوات ذكاء اصطناعي مجانية</span>
-        </a>
-      </div>
-      <div class="cards">
-        <button class="q-card" type="button">رتّب لي هذه الفكرة في نقاط واضحة</button>
-        <button class="q-card" type="button">Explique cette idée simplement</button>
-        <button class="q-card" type="button">Explain this idea in simple steps</button>
-        <button class="q-card" type="button">Объясни эту идею простыми словами</button>
-      </div>
-    </div>`;
-  bindHeroActions();
-  setStatus("تلقائي • لغة تلقائية");
-};
+  $("chatStream").innerHTML = "";
+  showHeroView();
+  setStatus("مستعد");
+}
 
-$("clearBtn").onclick = () => $("newBtn").click();
-$("voiceBtn").onclick = () => {
-  const last = [...messages].reverse().find(m => m.role === "assistant")?.content;
-  speakText(last);
-};
+$("newChatBtn").onclick = resetNewSession;
+$("projBtn").onclick = resetNewSession;
+$("dockNewBtn").onclick = resetNewSession;
 
-$("historyBtn").onclick = () => {
-  renderSessions();
-  $("sideBackdrop").classList.add("show");
+$("drawerBtn").onclick = () => {
+  renderHistory();
+  $("drawerBg").classList.add("open");
 };
-$("closeSideBtn").onclick = () => $("sideBackdrop").classList.remove("show");
-$("sideBackdrop").onclick = e => {
-  if(e.target === $("sideBackdrop")) $("sideBackdrop").classList.remove("show");
+$("closeDrawerBtn").onclick = () => $("drawerBg").classList.remove("open");
+$("drawerBg").onclick = e => {
+  if(e.target === $("drawerBg")) $("drawerBg").classList.remove("open");
 };
-$("saveMailBtn").onclick = () => {
-  state.email = $("userMailInput").value.trim();
+$("saveEmailBtn").onclick = () => {
+  state.email = $("emailField").value.trim();
   saveState();
   saveSession();
-  $("mailMsg").textContent = "تم حفظ الحساب بنجاح.";
+  $("emailSavedMsg").textContent = "تم الحفظ.";
 };
 
-renderSessions();
+if(messages.length){
+  renderMessages(messages);
+}else{
+  showHeroView();
+}
+renderHistory();
 </script>
 </body>
 </html>
