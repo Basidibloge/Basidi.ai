@@ -406,6 +406,28 @@
       return bubble;
     }
 
+    async function postToProxy(payload, signal) {
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const response = await fetch(AI_CONFIG.proxyUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: signal,
+            body: JSON.stringify(payload)
+          });
+          return response;
+        } catch (err) {
+          if (err.name === "AbortError") throw err;
+          lastErr = err;
+          if (attempt === 1) {
+            await new Promise((r) => setTimeout(r, 900));
+          }
+        }
+      }
+      throw lastErr || new Error("تعذر الاتصال بالخادم.");
+    }
+
     async function sendMessage(text) {
       const cleanText = text.trim();
       if (!cleanText || isSending) return;
@@ -433,16 +455,14 @@
           ? [messages[0], ...messages.slice(-4)]
           : [messages[0], ...messages.slice(-8)];
 
-        const response = await fetch(AI_CONFIG.proxyUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
+        const response = await postToProxy(
+          {
             model: AI_CONFIG.defaultModel,
             fastMode: fastMode,
             messages: contextMessages
-          })
-        });
+          },
+          controller.signal
+        );
 
         const rawText = await response.text();
         let data = null;
