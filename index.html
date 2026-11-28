@@ -267,11 +267,13 @@
 <script type="module">
 const $ = id => document.getElementById(id);
 
-const STORE_KEY = "basidi_ollama_chain_v1";
+const STORE_KEY = "basidi_proxy_fallback_v1";
 const AI_CONFIG = {
-  endpoint: "https://ollama.com/v1/chat/completions",
+  // ضع رابط الوسيط (مثلاً Cloudflare Worker) هنا إن وُجد، وإلا يعتمد على التراجع للمتصفح عند تعذر الاتصال المباشر
+  proxyUrl: "",
+  directEndpoint: "https://ollama.com/v1/chat/completions",
   apiKey: "2fbe8e90f2644baa9dd1c8a95a644e73.HcrBK_LQ8o0RIT_w4qrMgqV2",
-  // سلسلة نماذج سحابية تعمل في الخفاء عبر Ollama Cloud مع تناوب وفترة تهدئة
+  browserFallbackModel: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
   hiddenChain: [
     { id: "ol_gemma4", model: "gemma4:31b", cooldownMs: 10 * 60 * 1000 },
     { id: "ol_gptoss", model: "gpt-oss:120b-cloud", cooldownMs: 10 * 60 * 1000 },
@@ -308,6 +310,8 @@ let currentSessionId = state.sessions[0]?.id || ("chat_" + Date.now());
 let messages = Array.isArray(state.sessions[0]?.messages) ? [...state.sessions[0].messages] : [];
 let busy = false;
 let controller = null;
+let webEngine = null;
+let webReady = false;
 
 $("emailField").value = state.email;
 syncModeUI();
@@ -506,13 +510,35 @@ function buildPayloadMessages(chatList, lang){
   ];
 }
 
-async function queryModel(model, chatList, lang, signal){
-  const headers = {
-    "Content-Type": "application/json",
-    "Authorization": "Bearer " + AI_CONFIG.apiKey.trim()
-  };
+async function ensureBrowserFallback(){
+  if(webReady && webEngine) return webEngine;
+  const { CreateMLCEngine } = await import("https://esm.run/@mlc-ai/web-llm");
+  webEngine = await CreateMLCEngine(AI_CONFIG.browserFallbackModel, {
+    initProgressCallback: () => setStatus("قيد المعالجة...")
+  });
+  webReady = true;
+  return webEngine;
+}
 
-  const res = await fetch(AI_CONFIG.endpoint, {
+async function askBrowserFallback(chatList, lang){
+  const engine = await ensureBrowserFallback();
+  const res = await engine.chat.completions.create({
+    messages: buildPayloadMessages(chatList, lang),
+    stream: false
+  });
+  return (res?.choices?.[0]?.message?.content || "").trim();
+}
+
+async function queryModel(model, chatList, lang, signal){
+  const targetUrl = (AI_CONFIG.proxyUrl || "").trim() || AI_CONFIG.directEndpoint;
+  const headers = {
+    "Content-Type": "application/json"
+  };
+  if(!(AI_CONFIG.proxyUrl || "").trim() && AI_CONFIG.apiKey){
+    headers["Authorization"] = "Bearer " + AI_CONFIG.apiKey.trim();
+  }
+
+  const res = await fetch(targetUrl, {
     method: "POST",
     headers,
     signal,
@@ -542,202 +568,10 @@ async function runHiddenRotation(chatList, lang, signal){
   const candidates = getOrderedChain();
   const pool = AI_CONFIG.hiddenChain;
   let lastError = null;
+  let networkBlocked = false;
 
   for(const node of candidates){
     if(signal.aborted) throw new DOMException("Aborted", "AbortError");
     try{
       const reply = await queryModel(node.model, chatList, lang, signal);
-      const idx = pool.findIndex(item => item.id === node.id);
-      if(idx >= 0){
-        state.cursor = (idx + 1) % pool.length;
-        saveState();
-      }
-      return reply;
-    }catch(err){
-      if(err.name === "AbortError") throw err;
-      lastError = err;
-      tripCooldown(node);
-    }
-  }
-  throw lastError || new Error("تعذر الوصول حالياً");
-}
-
-function updateSendButtonState(){
-  const activeText = ($("heroArea").style.display !== "none" ? $("promptInput").value : $("dockInput").value).trim();
-  const hasText = Boolean(activeText);
-  $("sendBtn").classList.toggle("ready", hasText && !busy);
-  $("dockSendBtn").classList.toggle("ready", hasText && !busy);
-}
-
-async function handleSend(fromDock = false){
-  if(busy){
-    controller?.abort();
-    return;
-  }
-  const inputEl = fromDock ? $("dockInput") : $("promptInput");
-  const text = inputEl.value.trim();
-  if(!text) return;
-
-  const lang = applyAutoLanguage(text);
-  inputEl.value = "";
-  updateSendButtonState();
-
-  const replyBox = appendPair(text, "قيد المعالجة...");
-  messages.push({ role: "user", content: text });
-  saveSession();
-
-  busy = true;
-  controller = new AbortController();
-  setStatus("قيد المعالجة...");
-  $("sendBtn").textContent = "■";
-  $("sendBtn").classList.add("stop");
-  $("dockSendBtn").textContent = "■";
-  $("dockSendBtn").classList.add("stop");
-
-  try{
-    const answer = await runHiddenRotation(messages, lang, controller.signal);
-    replyBox.textContent = answer || "لم يصل رد واضح، جرّب مرة أخرى.";
-    messages.push({ role: "assistant", content: replyBox.textContent });
-    saveSession();
-    setStatus("مستعد");
-  }catch(err){
-    if(err.name === "AbortError"){
-      replyBox.textContent = "تم الإيقاف.";
-      setStatus("مستعد");
-    }else{
-      replyBox.textContent = "تعذر إتمام الطلب الآن: " + err.message;
-      setStatus("حاول مرة أخرى", true);
-    }
-  }finally{
-    busy = false;
-    controller = null;
-    $("sendBtn").textContent = "↑";
-    $("sendBtn").classList.remove("stop");
-    $("dockSendBtn").textContent = "↑";
-    $("dockSendBtn").classList.remove("stop");
-    updateSendButtonState();
-  }
-}
-
-$("modeFast").onclick = () => {
-  state.deepMode = false;
-  saveState();
-  syncModeUI();
-};
-$("modeDeep").onclick = () => {
-  state.deepMode = true;
-  saveState();
-  syncModeUI();
-};
-
-$("promptInput").addEventListener("input", () => {
-  if($("promptInput").value.trim()) applyAutoLanguage($("promptInput").value);
-  updateSendButtonState();
-});
-$("dockInput").addEventListener("input", () => {
-  if($("dockInput").value.trim()) applyAutoLanguage($("dockInput").value);
-  updateSendButtonState();
-});
-
-$("promptInput").addEventListener("keydown", e => {
-  if(e.key === "Enter" && !e.shiftKey){
-    e.preventDefault();
-    handleSend(false);
-  }
-});
-$("dockInput").addEventListener("keydown", e => {
-  if(e.key === "Enter" && !e.shiftKey){
-    e.preventDefault();
-    handleSend(true);
-  }
-});
-
-$("sendBtn").onclick = () => handleSend(false);
-$("dockSendBtn").onclick = () => handleSend(true);
-
-document.querySelectorAll(".chip-btn").forEach(btn => {
-  btn.onclick = () => {
-    $("promptInput").value = btn.dataset.prompt;
-    applyAutoLanguage(btn.dataset.prompt);
-    updateSendButtonState();
-    $("promptInput").focus();
-  };
-});
-
-$("attachBtn").onclick = () => {
-  $("promptInput").focus();
-};
-
-$("toolsBtn").onclick = () => {
-  const link = AI_CONFIG.quickLinks[0];
-  window.open(link, "_blank", "noopener");
-};
-
-$("inspireBtn").onclick = () => {
-  $("promptInput").value = "اقترح لي 4 أفكار عملية ومبتكرة للبدء اليوم";
-  applyAutoLanguage($("promptInput").value);
-  updateSendButtonState();
-  $("promptInput").focus();
-};
-
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-if(SpeechRec){
-  const rec = new SpeechRec();
-  rec.interimResults = false;
-  rec.onresult = ev => {
-    const transcript = ev.results?.[0]?.[0]?.transcript || "";
-    if(transcript){
-      $("promptInput").value = transcript;
-      applyAutoLanguage(transcript);
-      updateSendButtonState();
-    }
-  };
-  rec.onend = () => $("micBtn").classList.remove("listening");
-  $("micBtn").onclick = () => {
-    rec.lang = detectLanguage($("promptInput").value).voice;
-    $("micBtn").classList.add("listening");
-    rec.start();
-  };
-}else{
-  $("micBtn").onclick = () => {
-    const last = [...messages].reverse().find(m => m.role === "assistant")?.content;
-    speakReply(last);
-  };
-}
-
-function resetNewSession(){
-  currentSessionId = "chat_" + Date.now();
-  messages = [];
-  $("chatStream").innerHTML = "";
-  showHeroView();
-  setStatus("مستعد");
-}
-
-$("newChatBtn").onclick = resetNewSession;
-$("projBtn").onclick = resetNewSession;
-$("dockNewBtn").onclick = resetNewSession;
-
-$("drawerBtn").onclick = () => {
-  renderHistory();
-  $("drawerBg").classList.add("open");
-};
-$("closeDrawerBtn").onclick = () => $("drawerBg").classList.remove("open");
-$("drawerBg").onclick = e => {
-  if(e.target === $("drawerBg")) $("drawerBg").classList.remove("open");
-};
-$("saveEmailBtn").onclick = () => {
-  state.email = $("emailField").value.trim();
-  saveState();
-  saveSession();
-  $("emailSavedMsg").textContent = "تم الحفظ.";
-};
-
-if(messages.length){
-  renderMessages(messages);
-}else{
-  showHeroView();
-}
-renderHistory();
-</script>
-</body>
-</html>
+      const idx = pool.findIndex(item => item.id === node
