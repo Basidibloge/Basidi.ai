@@ -45,7 +45,7 @@ export default async function handler(req, res) {
       parts: [{ text: String(m.content).slice(0, 4000) }]
     }));
 
-    const model = "gemini-2.5-flash";
+    const model = "gemini-3.8-flash";
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
 
     const upstream = await fetch(url, {
@@ -106,7 +106,7 @@ export default async function handler(req, res) {
             res.write(chunkText);
           }
         } catch {
-          // تجاهل جزء غير مكتمل في انتظار باقي السطر
+          // انتظار اكتمال السطر
         }
       }
     }
