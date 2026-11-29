@@ -1,21 +1,34 @@
-
 export default async function handler(req, res) {
   // إعدادات CORS
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
+  // معالجة طلبات OPTIONS
   if (req.method === "OPTIONS") {
     return res.status(204).end();
   }
 
-  if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
+  // اختبار API عند فتح الرابط
+  if (req.method === "GET") {
+    return res.status(200).json({
+      success: true,
+      message: "Gemini API is working",
+      methods: ["GET", "POST", "OPTIONS"]
     });
   }
 
-  const apiKey = String(process.env.GEMINI_API_KEY || "").trim();
+  // رفض الطرق غير المدعومة
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      success: false,
+      error: "Method not allowed. Use POST."
+    });
+  }
+
+  const apiKey = String(
+    process.env.GEMINI_API_KEY || ""
+  ).trim();
 
   if (!apiKey) {
     return res.status(500).json({
@@ -29,7 +42,6 @@ export default async function handler(req, res) {
 
   const controller = new AbortController();
 
-  // إيقاف الاتصال إذا أغلق المستخدم الصفحة
   req.on("aborted", () => {
     clientDisconnected = true;
     controller.abort();
@@ -47,7 +59,13 @@ export default async function handler(req, res) {
     let body = req.body;
 
     if (typeof body === "string") {
-      body = JSON.parse(body);
+      try {
+        body = JSON.parse(body);
+      } catch {
+        return res.status(400).json({
+          error: "بيانات JSON غير صحيحة."
+        });
+      }
     }
 
     body = body || {};
@@ -58,7 +76,10 @@ export default async function handler(req, res) {
       Array.isArray(body.messages) && body.messages.length
         ? body.messages
         : body.prompt
-        ? [{ role: "user", content: String(body.prompt) }]
+        ? [{
+            role: "user",
+            content: String(body.prompt)
+          }]
         : [];
 
     // تنظيف الرسائل
@@ -82,15 +103,17 @@ export default async function handler(req, res) {
 
     for (const message of messages) {
       const role =
-        message.role === "assistant" || message.role === "model"
+        message.role === "assistant" ||
+        message.role === "model"
           ? "model"
           : "user";
 
-      const content = message.content.trim().slice(0, 8000);
+      const content = message.content
+        .trim()
+        .slice(0, 8000);
 
       const last = contents[contents.length - 1];
 
-      // دمج الرسائل المتتالية من نفس النوع
       if (last && last.role === role) {
         last.parts[0].text += "\n" + content;
       } else {
@@ -102,13 +125,19 @@ export default async function handler(req, res) {
     }
 
     // يجب أن تبدأ المحادثة برسالة المستخدم
-    while (contents.length && contents[0].role === "model") {
+    while (
+      contents.length &&
+      contents[0].role === "model"
+    ) {
       contents.shift();
     }
 
-    if (!contents.length) {
+    if (
+      !contents.length ||
+      contents[contents.length - 1].role !== "user"
+    ) {
       return res.status(400).json({
-        error: "لا توجد رسالة مستخدم صالحة."
+        error: "يجب إرسال رسالة مستخدم صالحة."
       });
     }
 
@@ -123,7 +152,7 @@ export default async function handler(req, res) {
       controller.abort();
     }, 60000);
 
-    // إرسال الطلب إلى Gemini
+    // إرسال الطلب
     upstream = await fetch(url, {
       method: "POST",
       headers: {
@@ -135,13 +164,11 @@ export default async function handler(req, res) {
         contents,
 
         systemInstruction: {
-          parts: [
-            {
-              text: fastMode
-                ? "أجب باللغة التي يستخدمها المستخدم. كن واضحاً ومباشراً وسريعاً."
-                : "أجب باللغة التي يستخدمها المستخدم. قدم إجابات دقيقة ومفصلة وواضحة."
-            }
-          ]
+          parts: [{
+            text: fastMode
+              ? "أجب باللغة التي يستخدمها المستخدم. كن واضحاً ومباشراً وسريعاً."
+              : "أجب باللغة التي يستخدمها المستخدم. قدم إجابات دقيقة ومفصلة وواضحة."
+          }]
         },
 
         generationConfig: {
@@ -151,7 +178,7 @@ export default async function handler(req, res) {
       })
     });
 
-    // فحص أخطاء Gemini
+    // معالجة أخطاء Gemini
     if (!upstream.ok || !upstream.body) {
       const errorText = await upstream.text().catch(() => "");
 
@@ -164,7 +191,8 @@ export default async function handler(req, res) {
       } catch {}
 
       return res.status(upstream.status || 502).json({
-        error: errorMessage || "تعذر الاتصال بخدمة Gemini."
+        error:
+          errorMessage || "تعذر الاتصال بخدمة Gemini."
       });
     }
 
@@ -181,11 +209,50 @@ export default async function handler(req, res) {
 
     let buffer = "";
 
-    // قراءة البيانات تدريجياً
+    // استخراج النص من أحداث Gemini
+    function processEvent(event) {
+      const dataLines = event
+        .split(/\r?\n/)
+        .filter((line) => line.startsWith("data:"));
+
+      for (const line of dataLines) {
+        const jsonStr = line.slice(5).trim();
+
+        if (!jsonStr || jsonStr === "[DONE]") {
+          continue;
+        }
+
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const candidate = parsed?.candidates?.[0];
+          const parts = candidate?.content?.parts || [];
+
+          const text = parts
+            .filter((part) => !part.thought)
+            .map((part) => part.text || "")
+            .join("");
+
+          if (text && !res.destroyed) {
+            res.write(text);
+          }
+
+          if (
+            candidate?.finishReason === "SAFETY" &&
+            !res.destroyed
+          ) {
+            res.write("\nتم إيقاف الإجابة بسبب قيود الأمان.");
+          }
+        } catch {
+          // تجاهل الأحداث غير الصالحة
+        }
+      }
+    }
+
+    // قراءة البث
     while (true) {
       const { done, value } = await reader.read();
 
-      if (clientDisconnected) {
+      if (clientDisconnected || res.destroyed) {
         break;
       }
 
@@ -198,76 +265,26 @@ export default async function handler(req, res) {
         stream: true
       });
 
-      const lines = buffer.split(/\r?\n/);
-      buffer = lines.pop() || "";
+      const events = buffer.split(/\r?\n\r?\n/);
 
-      for (const line of lines) {
-        if (clientDisconnected) break;
+      buffer = events.pop() || "";
 
-        const trimmed = line.trim();
-
-        if (!trimmed.startsWith("data:")) {
-          continue;
+      for (const event of events) {
+        if (clientDisconnected || res.destroyed) {
+          break;
         }
 
-        const jsonStr = trimmed.slice(5).trim();
-
-        if (!jsonStr || jsonStr === "[DONE]") {
-          continue;
-        }
-
-        try {
-          const parsed = JSON.parse(jsonStr);
-
-          const candidate = parsed?.candidates?.[0];
-
-          const parts = candidate?.content?.parts || [];
-
-          const chunkText = parts
-            .filter((part) => !part.thought)
-            .map((part) => part.text || "")
-            .join("");
-
-          if (chunkText && !res.destroyed) {
-            res.write(chunkText);
-          }
-
-          // معالجة حالات الحظر
-          if (candidate?.finishReason === "SAFETY") {
-            if (!res.destroyed) {
-              res.write("\nتم إيقاف الإجابة بسبب قيود الأمان.");
-            }
-          }
-
-        } catch (error) {
-          // تجاهل السطر غير المكتمل
-        }
+        processEvent(event);
       }
     }
 
-    // معالجة آخر بيانات متبقية
-    if (buffer.trim() && !clientDisconnected) {
-      const trimmed = buffer.trim();
-
-      if (trimmed.startsWith("data:")) {
-        try {
-          const parsed = JSON.parse(
-            trimmed.slice(5).trim()
-          );
-
-          const parts =
-            parsed?.candidates?.[0]?.content?.parts || [];
-
-          const chunkText = parts
-            .filter((part) => !part.thought)
-            .map((part) => part.text || "")
-            .join("");
-
-          if (chunkText && !res.destroyed) {
-            res.write(chunkText);
-          }
-        } catch {}
-      }
+    // معالجة آخر حدث
+    if (
+      buffer.trim() &&
+      !clientDisconnected &&
+      !res.destroyed
+    ) {
+      processEvent(buffer);
     }
 
     if (!clientDisconnected && !res.destroyed) {
@@ -282,7 +299,8 @@ export default async function handler(req, res) {
     const message =
       error?.name === "AbortError"
         ? "انتهت مهلة الاتصال. يرجى المحاولة مجدداً."
-        : "خطأ في الخادم: " + (error?.message || "غير معروف");
+        : "خطأ في الخادم: " +
+          (error?.message || "غير معروف");
 
     if (!res.headersSent) {
       return res.status(500).json({
@@ -291,8 +309,7 @@ export default async function handler(req, res) {
     }
 
     if (!res.destroyed) {
-      res.write("\n" + message);
-      res.end();
+      res.end("\n" + message);
     }
 
   } finally {
@@ -300,7 +317,7 @@ export default async function handler(req, res) {
       clearTimeout(timeoutId);
     }
 
-    if (upstream?.body) {
+    if (upstream?.body && !clientDisconnected) {
       try {
         await upstream.body.cancel();
       } catch {}
