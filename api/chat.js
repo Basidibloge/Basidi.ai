@@ -46,10 +46,9 @@ export default async function handler(req, res) {
     };
 
     const candidateModels = [
-      requestedModel,
-      "gemini-2.5-flash",
-      "gemini-flash-latest",
-      "gemini-2.0-flash"
+      requestedModel || "gemini-3.8-flash",
+      "gemini-3.8-flash",
+      "gemini-flash-latest"
     ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
     let lastError = null;
@@ -82,12 +81,13 @@ export default async function handler(req, res) {
       const errMsg = data?.error?.message || `خطأ من الخادم (${upstream.status})`;
       lastError = { status: upstream.status, message: errMsg };
 
-      const isTemporaryOverload =
+      const shouldRetryNextModel =
         upstream.status === 503 ||
         upstream.status === 429 ||
-        /high demand|overloaded|unavailable|quota|try again/i.test(errMsg);
+        upstream.status === 404 ||
+        /high demand|overloaded|unavailable|quota|try again|no longer available|not found/i.test(errMsg);
 
-      if (!isTemporaryOverload) {
+      if (!shouldRetryNextModel) {
         return res.status(upstream.status).json({
           error: { message: errMsg }
         });
@@ -98,7 +98,7 @@ export default async function handler(req, res) {
       error: {
         message:
           lastError?.message ||
-          "جميع النماذج تعرف ضغطاً مؤقتاً حالياً، أعد المحاولة بعد قليل."
+          "تعذر الاتصال بالنموذج حالياً، أعد المحاولة بعد قليل."
       }
     });
   } catch (err) {
