@@ -2,591 +2,176 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BASDIai</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23172536'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%2360a5fa' font-family='sans-serif' font-size='36' font-weight='bold'%3EB%3C/text%3E%3C/svg%3E" />
   <style>
-    :root {
-      --bg-main: #0b0d12;
-      --bg-surface: #121620;
-      --bg-elevated: #181d2a;
-      --bg-hover: #202738;
-      --kimi-primary: #6366f1;
-      --kimi-secondary: #38bdf8;
-      --kimi-glow: rgba(99, 102, 241, 0.22);
-      --gold: #f5b942;
-      --text: #f3f5f8;
-      --muted: #8e96a8;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --user-bubble: #1d263b;
-      --ai-bubble: transparent;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      height: 100%;
-      background:
-        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(99, 102, 241, 0.13), transparent 65%),
-        var(--bg-main);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic", sans-serif;
-      overflow: hidden;
-    }
-
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 18px;
-      background: rgba(11, 13, 18, 0.85);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--kimi-primary), var(--kimi-secondary));
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: #ffffff;
-      box-shadow: 0 4px 16px var(--kimi-glow);
-    }
-
-    .brand-title {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-
-    .brand-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .controls {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    button {
-      font-family: inherit;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--bg-surface);
-      font-size: 0.78rem;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    button.icon-btn {
-      padding: 6px 12px;
-      font-weight: 500;
-    }
-
-    button.mode-btn.active, button.fast-btn.active {
-      background: linear-gradient(135deg, var(--kimi-primary), var(--kimi-secondary));
-      color: #ffffff;
-      border-color: transparent;
-      font-weight: 600;
-      box-shadow: 0 2px 12px var(--kimi-glow);
-    }
-
-    button:hover {
-      background: var(--bg-hover);
-      border-color: var(--border-strong);
-    }
-
-    button.mode-btn.active:hover, button.fast-btn.active:hover {
-      opacity: 0.95;
-    }
-
-    button:focus-visible, textarea:focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 2px;
-    }
-
-    .chat-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 18px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      scroll-behavior: smooth;
-    }
-
-    .chat-area::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .chat-area::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-    }
-
-    .welcome {
-      margin: auto;
-      text-align: center;
-      max-width: 560px;
-      padding: 28px 20px;
-    }
-
-    .welcome-orb {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 14px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(56, 189, 248, 0.18));
-      border: 1px solid var(--border-strong);
-      display: grid;
-      place-items: center;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--kimi-secondary);
-      box-shadow: 0 0 28px var(--kimi-glow);
-    }
-
-    .welcome h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: var(--text);
-    }
-
-    .welcome p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.65;
-      margin-bottom: 20px;
-    }
-
-    .chips {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      text-align: right;
-    }
-
-    .chip {
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .msg {
-      display: flex;
-      flex-direction: column;
-      max-width: 86%;
-      gap: 6px;
-    }
-
-    .msg.user {
-      align-self: flex-start;
-    }
-
-    .msg.assistant {
-      align-self: stretch;
-      max-width: 100%;
-    }
-
-    .role-label {
-      font-size: 0.72rem;
-      color: var(--muted);
-      padding: 0 4px;
-    }
-
-    .bubble {
-      padding: 12px 16px;
-      border-radius: 16px;
-      line-height: 1.7;
-      font-size: 0.95rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .msg.user .bubble {
-      background: var(--user-bubble);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      border-top-right-radius: 4px;
-    }
-
-    .msg.assistant .bubble {
-      background: var(--ai-bubble);
-      border: none;
-      padding: 4px 4px;
-      color: var(--text);
-    }
-
-    .composer-wrap {
-      padding: 8px 18px 14px;
-      background: transparent;
-      flex-shrink: 0;
-    }
-
-    .composer {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 10px 12px 10px 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .composer:focus-within {
-      border-color: rgba(99, 102, 241, 0.55);
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(99, 102, 241, 0.14);
-    }
-
-    textarea {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.95rem;
-      line-height: 1.55;
-      resize: none;
-      max-height: 160px;
-      min-height: 24px;
-    }
-
-    .send-btn {
-      background: linear-gradient(135deg, var(--kimi-primary), var(--kimi-secondary));
-      color: #ffffff;
-      border: none;
-      font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 14px;
-      flex-shrink: 0;
-    }
-
-    .send-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .status-bar {
-      margin-top: 7px;
-      font-size: 0.73rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      padding: 0 6px;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; height: 100vh; }
+    header { background: #1e293b; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #334155; }
+    .brand { font-size: 1.25rem; font-weight: bold; color: #38bdf8; }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn-top { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+    .btn-top.active { border-color: #38bdf8; color: #38bdf8; }
+    #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { padding: 12px 15px; border-radius: 12px; max-width: 85%; line-height: 1.6; word-wrap: break-word; white-space: pre-wrap; }
+    .user { background: #2563eb; align-self: flex-start; }
+    .bot { background: #1e293b; align-self: flex-end; border: 1px solid #334155; }
+    .status { font-size: 0.78rem; color: #94a3b8; text-align: center; padding: 4px; }
+    form { display: flex; padding: 10px; background: #1e293b; gap: 8px; border-top: 1px solid #334155; }
+    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 1rem; outline: none; }
+    button[type="submit"] { padding: 12px 20px; border-radius: 8px; border: none; background: #38bdf8; color: #0f172a; font-weight: bold; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <div class="brand-badge">B</div>
-        <div>
-          <div class="brand-title">BASDIai</div>
-          <div class="brand-sub">واجهة ليزون الذكية</div>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button id="chatModeBtn" class="icon-btn mode-btn active" type="button">دردشة</button>
-        <button id="searchModeBtn" class="icon-btn mode-btn" type="button">بحث</button>
-        <button id="mediaModeBtn" class="icon-btn mode-btn" type="button">أوامر صورة/فيديو</button>
-        <button id="fastBtn" class="icon-btn fast-btn active" type="button" title="وضع التسريع">تسريع</button>
-        <button id="clearBtn" class="icon-btn" type="button" title="محادثة جديدة">جديد</button>
-      </div>
-    </header>
-
-    <main id="chatArea" class="chat-area">
-      <div id="welcomeBox" class="welcome">
-        <div class="welcome-orb">B</div>
-        <h1>مرحباً بك في BASDIai</h1>
-        <p>مساحة عمل سريعة ومباشرة للدردشة، وتنظيم <strong>البحث</strong>، وتوليد <strong>أوامر صورة/فيديو</strong>.</p>
-        <div class="chips">
-          <button class="chip" type="button" data-prompt="اعطني فكرة فيديو قصير مشوق مع وصف للمشاهد والحركة والصوت.">فكرة فيديو سينمائي</button>
-          <button class="chip" type="button" data-prompt="لخص لي أهم النقاط حول موضوع: ">بحث وتحليل</button>
-          <button class="chip" type="button" data-prompt="اكتب لي وصفاً تفصيلياً لصورة فنية عالية الجودة بإضاءة سينمائية.">وصف صورة احترافي</button>
-        </div>
-      </div>
-    </main>
-
-    <div class="composer-wrap">
-      <form id="chatForm" class="composer">
-        <textarea id="promptInput" rows="1" placeholder="اسأل BASDIai أو اكتب فكرتك هنا..." required></textarea>
-        <button id="sendBtn" class="send-btn" type="submit">إرسال</button>
-      </form>
-      <div class="status-bar">
-        <span id="statusText">BASDIai جاهز — وضع الدردشة (تسريع مفعل)</span>
-        <span>Enter للإرسال</span>
-      </div>
+  <header>
+    <div class="brand">BASDIai</div>
+    <div class="actions">
+      <button id="turboBtn" class="btn-top active" type="button" onclick="toggleTurbo()">⚡ المُسرّع: مفعّل</button>
+      <button class="btn-top" type="button" onclick="clearSaved()">🗑️ مسح المحفوظ</button>
     </div>
+  </header>
+
+  <div id="chat">
+    <div class="msg bot">مرحباً بك في BASDIai! كيف يمكنني مساعدتك اليوم؟</div>
   </div>
+  <div id="status" class="status">جاهز • حفظ تلقائي مفعل</div>
+
+  <form id="form">
+    <input type="text" id="input" placeholder="اكتب رسالتك هنا..." required />
+    <button id="sendBtn" type="submit">إرسال</button>
+  </form>
 
   <script>
-    const BASDI_ENGINE = {
-      name: "BASDIai",
-      proxyUrl: "https://basidiai.vercel.app/api/chat",
-      defaultModel: "gemini-flash-latest",
-      timeoutMs: 25000,
-      useLocalFallback: false
-    };
-
-    const SYSTEM_PROMPTS = {
-      chat: "أنت مساعد BASDIai، أجب بوضوح، اختصار مفيد، وسرعة باللغة التي يكتب بها المستخدم.",
-      search:
-        "أنت مساعد البحث والتحليل داخل BASDIai. عندما يعطيك المستخدم موضوعاً أو سؤالاً: 1) أعطِ ملخصاً منظماً ونقاطاً واضحة، 2) اذكر ما يحتاج للتحقق من مصادر حية إن كان متغيراً مع الزمن، 3) اكتب 3 عبارات بحث قصيرة ومباشرة يمكن نسخها للبحث.",
-      media:
-        "أنت خبير BASDIai في كتابة أوامر توليد الصور والفيديو. عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مركزاً ومباشراً بالإنجليزية جاهزاً للنسخ، 2) شرحاً مختصراً للمشهد وحركة الكاميرا والإضاءة بالعربية."
-    };
-
-    const chatArea = document.getElementById("chatArea");
-    const welcomeBox = document.getElementById("welcomeBox");
-    const chatForm = document.getElementById("chatForm");
-    const promptInput = document.getElementById("promptInput");
+    const STORAGE_KEY = "basdiai_chat_history_v1";
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+    const chat = document.getElementById("chat");
+    const turboBtn = document.getElementById("turboBtn");
     const sendBtn = document.getElementById("sendBtn");
-    const clearBtn = document.getElementById("clearBtn");
-    const chatModeBtn = document.getElementById("chatModeBtn");
-    const searchModeBtn = document.getElementById("searchModeBtn");
-    const mediaModeBtn = document.getElementById("mediaModeBtn");
-    const fastBtn = document.getElementById("fastBtn");
-    const statusText = document.getElementById("statusText");
+    const statusEl = document.getElementById("status");
 
-    let currentMode = "chat";
     let fastMode = true;
-    let messages = [{ role: "system", content: SYSTEM_PROMPTS.chat }];
-    let isSending = false;
+    let isStreaming = false;
+    let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
-    function refreshStatusText() {
-      const modeNames = {
-        chat: "وضع الدردشة",
-        search: "وضع البحث والتحليل",
-        media: "وضع أوامر صورة/فيديو"
-      };
-      const speedLabel = fastMode ? "تسريع مفعل" : "رد أوسع";
-      statusText.textContent = `BASDIai جاهز — ${modeNames[currentMode]} (${speedLabel})`;
+    function saveHistory() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-20)));
     }
 
-    function updateModeUI(mode) {
-      currentMode = mode;
-      chatModeBtn.classList.toggle("active", mode === "chat");
-      searchModeBtn.classList.toggle("active", mode === "search");
-      mediaModeBtn.classList.toggle("active", mode === "media");
+    function addMsg(text, sender) {
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
 
-      if (mode === "media") {
-        promptInput.placeholder = "اكتب فكرة الصورة أو الفيديو...";
-      } else if (mode === "search") {
-        promptInput.placeholder = "اكتب موضوع البحث أو السؤال للتحليل وصياغة كلمات البحث...";
-      } else {
-        promptInput.placeholder = "اسأل BASDIai أو اكتب فكرتك هنا...";
+    function renderSaved() {
+      if (!history.length) return;
+      chat.innerHTML = "";
+      for (const m of history) {
+        addMsg(m.content, m.role === "user" ? "user" : "bot");
       }
-
-      messages = [{ role: "system", content: SYSTEM_PROMPTS[mode] }];
-      refreshStatusText();
     }
 
-    function autoResizeTextarea() {
-      promptInput.style.height = "auto";
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+    function toggleTurbo() {
+      fastMode = !fastMode;
+      turboBtn.textContent = fastMode ? "⚡ المُسرّع: مفعّل" : "🧠 الوضع العادي";
+      turboBtn.classList.toggle("active", fastMode);
+      statusEl.textContent = fastMode ? "⚡ وضع مُسرّع نشط" : "🧠 وضع عادي مفصل نشط";
     }
 
-    function appendMessage(role, text) {
-      if (welcomeBox) {
-        welcomeBox.style.display = "none";
-      }
-
-      const wrapper = document.createElement("div");
-      wrapper.className = `msg ${role}`;
-
-      const label = document.createElement("div");
-      label.className = "role-label";
-      label.textContent = role === "user" ? "أنت" : "BASDIai";
-
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      bubble.textContent = text;
-
-      wrapper.appendChild(label);
-      wrapper.appendChild(bubble);
-      chatArea.appendChild(wrapper);
-      chatArea.scrollTop = chatArea.scrollHeight;
-
-      return bubble;
+    function clearSaved() {
+      history = [];
+      localStorage.removeItem(STORAGE_KEY);
+      chat.innerHTML = '<div class="msg bot">تم مسح المحادثة المحفوظة. كيف أساعدك؟</div>';
+      statusEl.textContent = "تم المسح • حفظ تلقائي مفعل";
     }
 
-    async function sendMessage(text) {
-      const cleanText = text.trim();
-      if (!cleanText || isSending) return;
+    renderSaved();
 
-      isSending = true;
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if (isStreaming) return;
+
+      const text = input.value.trim();
+      if (!text) return;
+
+      isStreaming = true;
       sendBtn.disabled = true;
+      input.value = "";
 
-      const startedAt = Date.now();
-      statusText.textContent = "جاري المعالجة... 0s";
-      const elapsedInterval = setInterval(() => {
-        const secs = Math.floor((Date.now() - startedAt) / 1000);
-        statusText.textContent = `جاري المعالجة... ${secs}s`;
-      }, 1000);
+      addMsg(text, "user");
+      history.push({ role: "user", content: text });
+      saveHistory();
 
-      let formattedInput = cleanText;
-      if (currentMode === "media") {
-        formattedInput = `صمم أمراً احترافياً للصورة والفيديو بناءً على هذه الفكرة: ${cleanText}`;
-      } else if (currentMode === "search") {
-        formattedInput = `حلل هذا الموضوع ورتب نقاطه واكتب عبارات بحث جاهزة له: ${cleanText}`;
-      }
+      const botBubble = addMsg("", "bot");
+      statusEl.textContent = fastMode ? "⚡ جارٍ البث السريع..." : "🧠 جارٍ البث...";
 
-      appendMessage("user", cleanText);
-      messages.push({ role: "user", content: formattedInput });
-
-      const aiBubble = appendMessage("assistant", "...");
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), BASDI_ENGINE.timeoutMs);
+      const clientTimer = setTimeout(() => controller.abort(), 55000);
+
+      let fullReply = "";
 
       try {
-        const contextMessages = fastMode
-          ? [messages[0], ...messages.slice(-2)]
-          : [messages[0], ...messages.slice(-6)];
-
-        const response = await fetch(BASDI_ENGINE.proxyUrl, {
+        const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify({
-            model: BASDI_ENGINE.defaultModel,
-            fastMode: fastMode,
-            messages: contextMessages
+            prompt: text,
+            messages: history,
+            fastMode
           })
         });
 
-        const rawText = await response.text();
-        let data = null;
-        try {
-          data = JSON.parse(rawText);
-        } catch (_) {
-          data = null;
+        const contentType = res.headers.get("content-type") || "";
+        if (!res.ok || contentType.includes("application/json")) {
+          const errData = await res.json().catch(() => ({}));
+          fullReply = errData.error || errData.reply || `خطأ (${res.status})`;
+          botBubble.textContent = fullReply;
+        } else if (res.body) {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            fullReply += decoder.decode(value, { stream: true });
+            botBubble.textContent = fullReply;
+            chat.scrollTop = chat.scrollHeight;
+          }
         }
 
-        if (!response.ok) {
-          const errMsg =
-            data?.error?.message ||
-            data?.message ||
-            rawText ||
-            `خطأ في الخادم (${response.status})`;
-          throw new Error(errMsg);
+        if (!fullReply.trim()) {
+          fullReply = "لم يصل نص من النموذج.";
+          botBubble.textContent = fullReply;
         }
 
-        const fullReply =
-          data?.choices?.[0]?.message?.content ||
-          "لم يرد النموذج بنص واضح.";
-
-        const totalSecs = ((Date.now() - startedAt) / 1000).toFixed(1);
-        aiBubble.textContent = fullReply;
-        messages.push({ role: "assistant", content: fullReply });
-        statusText.textContent = `تم الرد في ${totalSecs}s`;
+        history.push({ role: "assistant", content: fullReply });
+        saveHistory();
+        statusEl.textContent = `تم الحفظ (${history.length} رسالة)`;
       } catch (err) {
-        const msg =
-          err.name === "AbortError"
-            ? "انتهت مهلة الانتظار، أعد المحاولة."
-            : `تعذر إتمام الطلب: ${err.message}`;
-        aiBubble.textContent = msg;
-        statusText.textContent = "حدث خطأ";
-      } finally {
-        clearInterval(elapsedInterval);
-        clearTimeout(timer);
-        isSending = false;
-        sendBtn.disabled = false;
-        chatArea.scrollTop = chatArea.scrollHeight;
-      }
-    }
-
-    chatModeBtn.addEventListener("click", () => updateModeUI("chat"));
-    searchModeBtn.addEventListener("click", () => updateModeUI("search"));
-    mediaModeBtn.addEventListener("click", () => updateModeUI("media"));
-
-    fastBtn.addEventListener("click", () => {
-      fastMode = !fastMode;
-      fastBtn.classList.toggle("active", fastMode);
-      refreshStatusText();
-    });
-
-    chatForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const text = promptInput.value;
-      promptInput.value = "";
-      autoResizeTextarea();
-      sendMessage(text);
-    });
-
-    promptInput.addEventListener("input", autoResizeTextarea);
-
-    promptInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        chatForm.requestSubmit();
-      }
-    });
-
-    clearBtn.addEventListener("click", () => {
-      messages = [{ role: "system", content: SYSTEM_PROMPTS[currentMode] }];
-      chatArea.innerHTML = "";
-      if (welcomeBox) {
-        welcomeBox.style.display = "block";
-        chatArea.appendChild(welcomeBox);
-      }
-      statusText.textContent = "محادثة جديدة";
-    });
-
-    document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const preset = chip.getAttribute("data-prompt") || "";
-        if (preset.endsWith(": ")) {
-          promptInput.value = preset;
-          autoResizeTextarea();
-          promptInput.focus();
-        } else {
-          sendMessage(preset);
+        const errMsg =
+          err?.name === "AbortError"
+            ? "انتهى وقت الانتظار قبل اكتمال البث."
+            : "تعذر الاتصال بالخادم.";
+        botBubble.textContent = fullReply ? `${fullReply}\n\n[${errMsg}]` : errMsg;
+        if (fullReply) {
+          history.push({ role: "assistant", content: fullReply });
+          saveHistory();
         }
-      });
-    });
-
-    refreshStatusText();
+        statusEl.textContent = "توقف البث";
+      } finally {
+        clearTimeout(clientTimer);
+        isStreaming = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    };
   </script>
 </body>
 </html>
