@@ -6,23 +6,26 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Basidi.ai</title>
+  <title>BASDIai</title>
   <style>
     :root {
-      --bg-main: #070b14;
-      --bg-panel: rgba(15, 23, 42, 0.78);
-      --bg-card: rgba(30, 41, 59, 0.6);
-      --accent: #00d2ff;
-      --accent-2: #2563eb;
+      --bg-main: #0b0d12;
+      --bg-surface: #121620;
+      --bg-elevated: #181d2a;
+      --bg-hover: #202738;
+      --kimi-primary: #6366f1;
+      --kimi-secondary: #38bdf8;
+      --kimi-glow: rgba(99, 102, 241, 0.22);
       --gold: #f5b942;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.2);
-      --user-bubble: linear-gradient(135deg, #1d4ed8, #0284c7);
-      --ai-bubble: rgba(15, 23, 42, 0.9);
+      --text: #f3f5f8;
+      --muted: #8e96a8;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --user-bubble: #1d263b;
+      --ai-bubble: transparent;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -31,8 +34,7 @@
     html, body {
       height: 100%;
       background:
-        radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.14), transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(37, 99, 235, 0.16), transparent 45%),
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(99, 102, 241, 0.13), transparent 65%),
         var(--bg-main);
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Naskh Arabic", sans-serif;
@@ -43,9 +45,8 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 980px;
+      max-width: 900px;
       margin: 0 auto;
-      backdrop-filter: blur(18px);
     }
 
     header {
@@ -54,8 +55,9 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 12px 16px;
-      background: var(--bg-panel);
+      padding: 12px 18px;
+      background: rgba(11, 13, 18, 0.85);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -67,24 +69,26 @@
     }
 
     .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--kimi-primary), var(--kimi-secondary));
       display: grid;
       place-items: center;
       font-weight: 800;
-      color: #04101d;
-      box-shadow: 0 0 18px rgba(0, 210, 255, 0.35);
+      font-size: 0.95rem;
+      color: #ffffff;
+      box-shadow: 0 4px 16px var(--kimi-glow);
     }
 
     .brand-title {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
+      letter-spacing: 0.2px;
     }
 
     .brand-sub {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
@@ -99,27 +103,33 @@
       font-family: inherit;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg-card);
-      font-size: 0.8rem;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      font-size: 0.78rem;
       cursor: pointer;
-      transition: 0.2s ease;
+      transition: all 0.18s ease;
     }
 
     button.icon-btn {
-      padding: 7px 10px;
-      font-weight: 600;
+      padding: 6px 12px;
+      font-weight: 500;
     }
 
     button.mode-btn.active, button.fast-btn.active {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #04101d;
+      background: linear-gradient(135deg, var(--kimi-primary), var(--kimi-secondary));
+      color: #ffffff;
       border-color: transparent;
-      font-weight: 700;
+      font-weight: 600;
+      box-shadow: 0 2px 12px var(--kimi-glow);
     }
 
     button:hover {
-      border-color: var(--accent);
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    button.mode-btn.active:hover, button.fast-btn.active:hover {
+      opacity: 0.95;
     }
 
     button:focus-visible, textarea:focus-visible {
@@ -130,56 +140,80 @@
     .chat-area {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 20px 18px 28px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 18px;
       scroll-behavior: smooth;
+    }
+
+    .chat-area::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-area::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
     }
 
     .welcome {
       margin: auto;
       text-align: center;
-      max-width: 520px;
-      padding: 22px 18px;
-      border-radius: 18px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
+      max-width: 560px;
+      padding: 28px 20px;
+    }
+
+    .welcome-orb {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(56, 189, 248, 0.18));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--kimi-secondary);
+      box-shadow: 0 0 28px var(--kimi-glow);
     }
 
     .welcome h1 {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
+      font-weight: 700;
       margin-bottom: 8px;
-      color: var(--accent);
+      color: var(--text);
     }
 
     .welcome p {
       font-size: 0.88rem;
       color: var(--muted);
-      line-height: 1.6;
-      margin-bottom: 14px;
+      line-height: 1.65;
+      margin-bottom: 20px;
     }
 
     .chips {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      text-align: right;
     }
 
     .chip {
-      padding: 8px 12px;
-      border-radius: 999px;
+      padding: 12px 14px;
+      border-radius: 14px;
       font-size: 0.82rem;
-      background: var(--bg-card);
+      line-height: 1.45;
+      background: var(--bg-surface);
       border: 1px solid var(--border);
+      color: var(--text);
     }
 
     .msg {
       display: flex;
       flex-direction: column;
-      max-width: 88%;
-      gap: 4px;
+      max-width: 86%;
+      gap: 6px;
     }
 
     .msg.user {
@@ -187,29 +221,8 @@
     }
 
     .msg.assistant {
-      align-self: flex-end;
-    }
-
-    .bubble {
-      padding: 12px 15px;
-      border-radius: 16px;
-      line-height: 1.65;
-      font-size: 0.94rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-      border: 1px solid var(--border);
-    }
-
-    .msg.user .bubble {
-      background: var(--user-bubble);
-      color: #ffffff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg.assistant .bubble {
-      background: var(--ai-bubble);
-      color: var(--text);
-      border-bottom-left-radius: 4px;
+      align-self: stretch;
+      max-width: 100%;
     }
 
     .role-label {
@@ -218,21 +231,50 @@
       padding: 0 4px;
     }
 
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 16px;
+      line-height: 1.7;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.user .bubble {
+      background: var(--user-bubble);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-top-right-radius: 4px;
+    }
+
+    .msg.assistant .bubble {
+      background: var(--ai-bubble);
+      border: none;
+      padding: 4px 4px;
+      color: var(--text);
+    }
+
     .composer-wrap {
-      padding: 10px 14px 14px;
-      background: var(--bg-panel);
-      border-top: 1px solid var(--border);
+      padding: 8px 18px 14px;
+      background: transparent;
       flex-shrink: 0;
     }
 
     .composer {
       display: flex;
       align-items: flex-end;
-      gap: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px 10px;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 10px 12px 10px 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .composer:focus-within {
+      border-color: rgba(99, 102, 241, 0.55);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(99, 102, 241, 0.14);
     }
 
     textarea {
@@ -241,35 +283,35 @@
       border: none;
       color: var(--text);
       font-family: inherit;
-      font-size: 0.94rem;
-      line-height: 1.5;
+      font-size: 0.95rem;
+      line-height: 1.55;
       resize: none;
-      max-height: 150px;
+      max-height: 160px;
       min-height: 24px;
     }
 
     .send-btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #04101d;
+      background: linear-gradient(135deg, var(--kimi-primary), var(--kimi-secondary));
+      color: #ffffff;
       border: none;
-      font-weight: 700;
-      padding: 10px 16px;
-      border-radius: 12px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 14px;
       flex-shrink: 0;
     }
 
     .send-btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
     .status-bar {
-      margin-top: 6px;
-      font-size: 0.75rem;
+      margin-top: 7px;
+      font-size: 0.73rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
-      padding: 0 4px;
+      padding: 0 6px;
     }
   </style>
 </head>
@@ -279,8 +321,8 @@
       <div class="brand">
         <div class="brand-badge">B</div>
         <div>
-          <div class="brand-title">Basidi.ai</div>
-          <div class="brand-sub">مساعد ذكي + محرك ليزون للبحث والتسريع</div>
+          <div class="brand-title">BASDIai</div>
+          <div class="brand-sub">واجهة ليزون الذكية</div>
         </div>
       </div>
 
@@ -295,23 +337,24 @@
 
     <main id="chatArea" class="chat-area">
       <div id="welcomeBox" class="welcome">
-        <h1>مرحباً بك في Basidi.ai</h1>
-        <p>يشتغل بدعم <strong>محرك ليزون</strong> لتسريع الاستجابة وتنظيم <strong>البحث</strong> وتوليد <strong>أوامر صورة/فيديو</strong>.</p>
+        <div class="welcome-orb">B</div>
+        <h1>مرحباً بك في BASDIai</h1>
+        <p>مساحة عمل هادئة وسريعة مدعومة بـ <strong>محرك ليزون</strong> للدردشة، وتنظيم <strong>البحث</strong>، وتوليد <strong>أوامر صورة/فيديو</strong>.</p>
         <div class="chips">
-          <button class="chip" type="button" data-prompt="اعطني فكرة فيديو قصير مشوق مع وصف للمشاهد والحركة والصوت.">فكرة فيديو</button>
-          <button class="chip" type="button" data-prompt="لخص لي أهم النقاط حول موضوع: ">بحث ليزون</button>
-          <button class="chip" type="button" data-prompt="اكتب لي وصفاً تفصيلياً لصورة فنية عالية الجودة بإضاءة سينمائية.">وصف صورة</button>
+          <button class="chip" type="button" data-prompt="اعطني فكرة فيديو قصير مشوق مع وصف للمشاهد والحركة والصوت.">فكرة فيديو سينمائي</button>
+          <button class="chip" type="button" data-prompt="لخص لي أهم النقاط حول موضوع: ">بحث وتحليل ليزون</button>
+          <button class="chip" type="button" data-prompt="اكتب لي وصفاً تفصيلياً لصورة فنية عالية الجودة بإضاءة سينمائية.">وصف صورة احترافي</button>
         </div>
       </div>
     </main>
 
     <div class="composer-wrap">
       <form id="chatForm" class="composer">
-        <textarea id="promptInput" rows="1" placeholder="اكتب رسالتك أو موضوع البحث هنا..." required></textarea>
+        <textarea id="promptInput" rows="1" placeholder="اسأل BASDIai أو اكتب فكرتك هنا..." required></textarea>
         <button id="sendBtn" class="send-btn" type="submit">إرسال</button>
       </form>
       <div class="status-bar">
-        <span id="statusText">ليزون جاهز — وضع الدردشة (تسريع مفعل)</span>
+        <span id="statusText">ليزون جاهز — وضع الدردشة (تسريع ليزون مفعل)</span>
         <span>Enter للإرسال</span>
       </div>
     </div>
@@ -320,18 +363,18 @@
   <script>
     const LIZON_ENGINE = {
       name: "ليزون",
-      proxyUrl: "https://holy-voice-fa49.basidibloge.workers.dev",
-      defaultModel: "gemini-3.8-flash",
+      proxyUrl: "https://basidiai.vercel.app/api/chat",
+      defaultModel: "gemini-flash-latest",
       timeoutMs: 25000,
       useLocalFallback: true
     };
 
     const SYSTEM_PROMPTS = {
-      chat: "أنت مساعد Basidi.ai المدعوم بمحرك ليزون، أجب بوضوح، اختصار مفيد، وسرعة باللغة التي يكتب بها المستخدم.",
+      chat: "أنت مساعد BASDIai المدعوم بمحرك ليزون، أجب بوضوح، اختصار مفيد، وسرعة باللغة التي يكتب بها المستخدم.",
       search:
-        "أنت محرك ليزون للبحث والتحليل داخل Basidi.ai. عندما يعطيك المستخدم موضوعاً أو سؤالاً: 1) أعطِ ملخصاً منظماً ونقاطاً واضحة، 2) اذكر ما يحتاج للتحقق من مصادر حية إن كان متغيراً مع الزمن، 3) اكتب 3 عبارات بحث قصيرة ومباشرة يمكن نسخها للبحث.",
+        "أنت محرك ليزون للبحث والتحليل داخل BASDIai. عندما يعطيك المستخدم موضوعاً أو سؤالاً: 1) أعطِ ملخصاً منظماً ونقاطاً واضحة، 2) اذكر ما يحتاج للتحقق من مصادر حية إن كان متغيراً مع الزمن، 3) اكتب 3 عبارات بحث قصيرة ومباشرة يمكن نسخها للبحث.",
       media:
-        "أنت خبير Basidi.ai ومحرك ليزون في كتابة أوامر توليد الصور والفيديو. عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مركزاً ومباشراً بالإنجليزية جاهزاً للنسخ، 2) شرحاً مختصراً للمشهد وحركة الكاميرا والإضاءة بالعربية."
+        "أنت خبير BASDIai ومحرك ليزون في كتابة أوامر توليد الصور والفيديو. عندما يعطيك المستخدم فكرة، اكتب له: 1) أمراً مركزاً ومباشراً بالإنجليزية جاهزاً للنسخ، 2) شرحاً مختصراً للمشهد وحركة الكاميرا والإضاءة بالعربية."
     };
 
     const chatArea = document.getElementById("chatArea");
@@ -400,7 +443,7 @@
       } else if (mode === "search") {
         promptInput.placeholder = "اكتب موضوع البحث أو السؤال للتحليل وصياغة كلمات البحث...";
       } else {
-        promptInput.placeholder = "اكتب رسالتك هنا...";
+        promptInput.placeholder = "اسأل BASDIai أو اكتب فكرتك هنا...";
       }
 
       messages = [{ role: "system", content: SYSTEM_PROMPTS[mode] }];
@@ -409,7 +452,7 @@
 
     function autoResizeTextarea() {
       promptInput.style.height = "auto";
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + "px";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
     }
 
     function appendMessage(role, text) {
@@ -422,7 +465,7 @@
 
       const label = document.createElement("div");
       label.className = "role-label";
-      label.textContent = role === "user" ? "أنت" : "Basidi.ai";
+      label.textContent = role === "user" ? "أنت" : "BASDIai";
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
