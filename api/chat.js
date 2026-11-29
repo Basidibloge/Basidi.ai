@@ -20,7 +20,7 @@ export default async function handler(req, res) {
     }
 
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-    const model = body.model || "gemini-3.8-flash";
+    const requestedModel = (body.model || "").trim();
     const fastMode = body.fastMode !== false;
     const incomingMessages = Array.isArray(body.messages)
       ? body.messages.slice(fastMode ? -4 : -8)
@@ -45,28 +45,61 @@ export default async function handler(req, res) {
         : {})
     };
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const candidateModels = [
+      requestedModel,
+      "gemini-2.5-flash",
+      "gemini-flash-latest",
+      "gemini-2.0-flash"
+    ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
-    const upstream = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(geminiPayload)
-    });
+    let lastError = null;
 
-    const data = await upstream.json().catch(() => ({}));
+    for (const modelName of candidateModels) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
 
-    if (!upstream.ok) {
-      return res.status(upstream.status).json({
-        error: { message: data?.error?.message || `خطأ من الخادم (${upstream.status})` }
+      const upstream = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-goog-api-key": apiKey
+        },
+        body: JSON.stringify(geminiPayload)
       });
+
+      const data = await upstream.json().catch(() => ({}));
+
+      if (upstream.ok) {
+        const replyText =
+          data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") ||
+          "لم يصل رد واضح.";
+
+        return res.status(200).json({
+          model: modelName,
+          choices: [{ message: { role: "assistant", content: replyText } }]
+        });
+      }
+
+      const errMsg = data?.error?.message || `خطأ من الخادم (${upstream.status})`;
+      lastError = { status: upstream.status, message: errMsg };
+
+      const isTemporaryOverload =
+        upstream.status === 503 ||
+        upstream.status === 429 ||
+        /high demand|overloaded|unavailable|quota|try again/i.test(errMsg);
+
+      if (!isTemporaryOverload) {
+        return res.status(upstream.status).json({
+          error: { message: errMsg }
+        });
+      }
     }
 
-    const replyText =
-      data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") ||
-      "لم يصل رد واضح.";
-
-    return res.status(200).json({
-      choices: [{ message: { role: "assistant", content: replyText } }]
+    return res.status(lastError?.status || 503).json({
+      error: {
+        message:
+          lastError?.message ||
+          "جميع النماذج تعرف ضغطاً مؤقتاً حالياً، أعد المحاولة بعد قليل."
+      }
     });
   } catch (err) {
     return res.status(500).json({ error: { message: err.message } });
